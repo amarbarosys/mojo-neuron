@@ -1,4 +1,4 @@
-"""CPU forward of dense decoder GGUFs (llama, qwen2, granite) that stops at a layer and returns the MLP activations
+"""CPU forward of dense decoder GGUFs (llama, qwen2, qwen3, granite) that stops at a layer and returns the MLP activations
 a[t][n] = silu(gate_n(x_t)) * up_n(x_t), the quantity ffn_down reads. Weights are dequantized one layer at a time and
 applied to all tokens at once, so cost is one pass over the weights plus 2*T*params flops. f32 throughout."""
 from std.math import sqrt, exp, cos, sin, log
@@ -99,8 +99,8 @@ def forward(g: Gguf, ids: List[Int], layers: List[Int], rl: List[Int], seg: Int 
     ml >= 0: third result = [MLP input (post ffn_norm), MLP output] of block ml, T x hidden each.
     seg > 0: ids holds T/seg independent sequences of seg tokens each (positions restart, attention stays inside a sequence)."""
     var arch = kv_str(g, "general.architecture")
-    if arch != "llama" and arch != "qwen2" and arch != "granite":
-        raise Error("fires: CPU forward supports llama, qwen2, granite; got " + arch)
+    if arch != "llama" and arch != "qwen2" and arch != "qwen3" and arch != "granite":
+        raise Error("fires: CPU forward supports llama, qwen2, qwen3, granite; got " + arch)
     var T = len(ids)
     var nh = kv_int(g, arch + ".attention.head_count")
     var nkv = kv_int(g, arch + ".attention.head_count_kv") if kv_at(g, arch + ".attention.head_count_kv") >= 0 else nh
@@ -116,7 +116,7 @@ def forward(g: Gguf, ids: List[Int], layers: List[Int], rl: List[Int], seg: Int 
     maxl = max(maxl, ml)
     var hd = g.tensors[tensor(g, "blk.0.attn_q.weight")].dims[1] // nh
     var rd = kv_int(g, arch + ".rope.dimension_count") if kv_at(g, arch + ".rope.dimension_count") >= 0 else hd
-    var neox = arch == "qwen2"
+    var neox = arch == "qwen2" or arch == "qwen3"
     var ff = List[Float32]()
     var fi = tensor(g, "rope_freqs.weight")
     if fi >= 0:
@@ -148,6 +148,9 @@ def forward(g: Gguf, ids: List[Int], layers: List[Int], rl: List[Int], seg: Int 
             add_bias(q, load_rows(g, tensor(g, p + "attn_q.bias"), 0, 1), T, qd)
             add_bias(k, load_rows(g, tensor(g, p + "attn_k.bias"), 0, 1), T, kd)
             add_bias(v, load_rows(g, tensor(g, p + "attn_v.bias"), 0, 1), T, kd)
+        if tensor(g, p + "attn_q_norm.weight") >= 0:  # qwen3: per-head RMSNorm of q and k before rope (llama.cpp order)
+            q = rmsnorm(q, load_rows(g, tensor(g, p + "attn_q_norm.weight"), 0, 1), T * nh, hd, eps)
+            k = rmsnorm(k, load_rows(g, tensor(g, p + "attn_k_norm.weight"), 0, 1), T * nkv, hd, eps)
         rope(q, T, nh, hd, rd, base, neox, ff, seg)
         rope(k, T, nkv, hd, rd, base, neox, ff, seg)
         var att = List[Float32](length=T * qd, fill=0)

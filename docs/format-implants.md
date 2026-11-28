@@ -15,3 +15,7 @@ Per token at layer l with a set: `x` = the layer's FFN input (output of the FFN 
 Engine knobs: `BARO_IMPLANTS=path` loads the file at start; every request uses it unless it carries `"implants":0`. A loaded file turns batched prefill, speculation
 and the megakernel off (the host hook needs the layer loop, as `gain` and capture do). No file, or `"implants":0`, is bit-equal to the unmodified engine
 (gate `scripts/implants-check.sh`). Cost: `k*h` multiply-adds per token and set on the host, one device-to-host and one host-to-device copy per token and set.
+
+spark.mojo (dense llama / qwen2 / qwen3 / granite, e.g. Metis; mojo-baro 68470f6) has the same file, knobs and request fields, plus `logits_topk` and
+`BARO_CAPTURE=DIR` with field `x` only (`BARO_CAPTURE_LAYERS`; the row the hook reads, stored f16 as A1). A loaded file or a capture turns batched prefill
+off; no file and `"implants":0` are byte-equal to the unmodified spark (gate `scripts/spark-implants-check.sh`, receipt `docs/receipts/spark-implants-check.md`).

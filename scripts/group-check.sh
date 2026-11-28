@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 BARO=${BARO:-$HOME/Projects/mojo/mojo-baro-lanes/neuron2}; CAPENG=${CAPENG:-$BARO/.work/engine-9b-imp}; ENGINE=${ENGINE:-$BARO/.work/engine-9b-foil}
 PACK=${PACK:-$HOME/Projects/mojo/mojo-baro/.work/e11b-qwythos-pack}; G=${GGUF:-$HOME/Models/qwythos-9b-claude-mythos-5-1m-mtp-q4_k_m/Qwythos-9B-Claude-Mythos-5-1M-MTP-Q4_K_M.gguf}
-M=${MOJO:-$HOME/Projects/mojo/mojo-gguf/.venv/bin/mojo}; GG=${GGUF_SRC:-$HOME/Projects/mojo/mojo-gguf/src}; LG=${LOG_SRC:-$HOME/Projects/mojo/mojo-log/src}; SP=${SUBPROC_SRC:-$HOME/Projects/mojo/mojo-subprocess/src}; JS=${JSON_SRC:-$HOME/Projects/mojo/mojo-json/src}
+M=${MOJO:-$HOME/Projects/mojo/mojo-libs/libs/gguf/.venv/bin/mojo}; GG=${GGUF_SRC:-$HOME/Projects/mojo/mojo-libs/libs/gguf/src}; LG=${LOG_SRC:-$HOME/Projects/mojo/mojo-libs/libs/log/src}; SP=${SUBPROC_SRC:-$HOME/Projects/mojo/mojo-libs/libs/subprocess/src}; JS=${JSON_SRC:-$HOME/Projects/mojo/mojo-libs/libs/json/src}
 L=${LAYER:-16}; O=$PWD/.work/group-check; mkdir -p "$O/cap"; rm -f "$O"/L$L.group.tsv
 [ -x "$ENGINE" ] && [ -x "$CAPENG" ] || { echo "FAIL setup: engine $ENGINE or $CAPENG missing"; exit 1; }
 for t in group prerank; do timeout 300 "$M" build src/causal/$t.mojo -I src -I "$GG" -I "$JS" -I "$LG" -I "$SP" -I "$BARO" -I "$BARO/serve" -o "$O/$t" 2> "$O/$t.log" || { grep -A5 -m3 error "$O/$t.log" | cut -c1-240; echo "FAIL build: $t"; exit 1; }; done

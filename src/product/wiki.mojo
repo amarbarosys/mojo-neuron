@@ -7,6 +7,7 @@ units linked to one of them, best first. The 40% of enwiki outside the net: ~/iT
 from std.os import getenv
 from std.sys import get_defined_int
 from json import Json, parse
+from mneuron.pos import pos_of
 from mneuron.rlog import Rlog, sh
 from mneuron.store import read_text, root, mdir, Steer, Lens, tokens
 
@@ -46,7 +47,7 @@ def ask(q: String, k: Int = 5) raises -> List[Link]:
     """Top wiki neurons of `brain-ask --net wiki`: lines `wiki/<Title>.md  (score s)`."""
     var out = List[Link]()
     for line in sh("brain-ask --net wiki " + sq(q) + " 2>/dev/null | grep -a '(score ' | head -" + String(k) + " || true").split("\n"):
-        var i = line.find(".md  (score ")
+        var i = pos_of(line.find(".md  (score "))
         if line.startswith("wiki/") and i > 0:
             out.append(Link(String(line[byte=5:i]), Float64(String(line[byte=i + 12:line.byte_length() - 1]))))
     return out^
@@ -62,8 +63,8 @@ def shares(ws: List[String], title: String) -> Bool:
 
 
 def promoted(note: String) -> String:
-    var a = note.find("promotes the tokens")
-    var b = note.find(" and suppresses")
+    var a = pos_of(note.find("promotes the tokens"))
+    var b = pos_of(note.find(" and suppresses"))
     return String(note[byte=a + 19:b]) if a >= 0 and b > a else String()
 
 
@@ -95,20 +96,20 @@ def forward(a: Json) raises -> Json:
                 if l.score >= thr and shares(ws, l.title):
                     links.append(l.copy())
             vals.append(Float64(len(links)))
-        var cut = note.find("\n## Wikipedia\n")
+        var cut = pos_of(note.find("\n## Wikipedia\n"))
         if cut >= 0:  # drop the previous section: up to the next "## " or the end
-            var nxt = note.find("\n## ", cut + 1)
+            var nxt = pos_of(note.find("\n## ", cut + 1))
             note = String(note[byte=:cut]) + (String(note[byte=nxt:]) if nxt >= 0 else String())
         if len(links) > 0:
             linked += 1
             var sec = String("\n## Wikipedia\n\n")
             for l in links:
                 sec += "- [[wiki/" + l.title + "]] score " + String(l.score) + "\n"
-            var at = note.find("\n## Related")
+            var at = pos_of(note.find("\n## Related"))
             note = String(note[byte=:at]) + sec + String(note[byte=at:]) if at >= 0 else note + sec
         with open(path, "w") as w:
             w.write(note)
-        var p = String(f[byte=1:f.find("-")]), String(f[byte=f.find("-N") + 2:f.find(".md")])
+        var p = String(f[byte=1:pos_of(f.find("-"))]), String(f[byte=pos_of(f.find("-N")) + 2:pos_of(f.find(".md"))])
         var j = Json.object()
         j.set("layer", Json.of(Int(p[0])))
         j.set("neuron", Json.of(Int(p[1])))
@@ -158,7 +159,7 @@ def reverse(a: Json) raises -> Json:
             var s = -1.0
             var via = String()
             for w in qw:  # the query is a word of the unit's label
-                if (" " + j.text("label") + " ") .find(" " + w + " ") >= 0:
+                if (" " + w + " ") in (" " + j.text("label") + " "):
                     s = 5.0
                     via = "label"
             for l in j.get("links").items():

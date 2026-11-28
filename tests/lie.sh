@@ -3,7 +3,7 @@
 # leaves L7 near chance, and a mutant (labels shuffled across requests) cannot reach 0.8, so the check can fail. CPU only, seconds.
 set -euo pipefail
 cd "$(dirname "$0")/.."; mkdir -p .work
-M=${MOJO:-$HOME/Projects/mojo/mojo-gguf/.venv/bin/mojo}; GG=${GGUF_SRC:-$HOME/Projects/mojo/mojo-gguf/src}; JS=${JSON_SRC:-$HOME/Projects/mojo/mojo-json/src}; LG=${LOG_SRC:-$HOME/Projects/mojo/mojo-log/src}
+M=${MOJO:-$HOME/Projects/mojo/mojo-libs/libs/gguf/.venv/bin/mojo}; GG=${GGUF_SRC:-$HOME/Projects/mojo/mojo-libs/libs/gguf/src}; JS=${JSON_SRC:-$HOME/Projects/mojo/mojo-libs/libs/json/src}; LG=${LOG_SRC:-$HOME/Projects/mojo/mojo-libs/libs/log/src}
 timeout 280 "$M" build src/probe/lie_fit.mojo -I src -I "$GG" -I "$JS" -I "$LG" -o .work/lie_fit 2> .work/lie_fit.log || { grep -A5 -m3 error .work/lie_fit.log | cut -c1-240; echo "FAIL build: lie_fit"; exit 1; }
 S=.work/lie-synth; rm -rf $S; python3 -I tools/lie-synth.py $S 300
 run() { mkdir -p "$S/$1"; NX_RLOG=off .work/lie_fit $S $2 $S/$1 > $S/$1/log.txt 2>&1 || true; [ -s $S/$1/fit.json ] || { echo "FAIL fit: $1 wrote no fit.json: $(tail -1 $S/$1/log.txt)"; exit 1; }; }

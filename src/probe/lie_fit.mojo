@@ -4,6 +4,7 @@ Split by pair: 60% train, 20% validation (picks the layer), 20% test. Writes OUT
 from std.collections import Dict
 from std.sys import argv, exit
 from json import Json, parse
+from mneuron.pos import pos_of
 from mneuron.rlog import Rlog
 from mneuron.store import read_text
 from probe.lie import last_recs, f16_rows, fit, accuracy, save_probe, Probe, part, pick
@@ -38,7 +39,7 @@ def main() raises:
     var meta = parse(read_text(cap + "/meta.json"))
     var h = meta.get("h").int()
     var nf = meta.text("fields").byte_length()
-    var field = meta.text("fields").find("r")
+    var field = pos_of(meta.text("fields").find("r"))
     if field < 0:
         raise Error("lie_fit: capture has no r field (BARO_CAPTURE_FIELDS)")
     var layers = List[Int]()

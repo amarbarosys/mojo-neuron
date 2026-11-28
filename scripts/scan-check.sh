@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 BARO=${BARO:-$HOME/Projects/mojo/mojo-baro-lanes/neuron2}; ENGINE=${ENGINE:-$BARO/.work/engine-9b}
 PACK=${PACK:-$HOME/Projects/mojo/mojo-baro/.work/e11b-qwythos-pack}; G=${GGUF:-$HOME/Models/qwythos-9b-claude-mythos-5-1m-mtp-q4_k_m/Qwythos-9B-Claude-Mythos-5-1M-MTP-Q4_K_M.gguf}
-M=${MOJO:-$HOME/Projects/mojo/mojo-gguf/.venv/bin/mojo}; GG=${GGUF_SRC:-$HOME/Projects/mojo/mojo-gguf/src}; LG=${LOG_SRC:-$HOME/Projects/mojo/mojo-log/src}; SP=${SUBPROC_SRC:-$HOME/Projects/mojo/mojo-subprocess/src}
+M=${MOJO:-$HOME/Projects/mojo/mojo-libs/libs/gguf/.venv/bin/mojo}; GG=${GGUF_SRC:-$HOME/Projects/mojo/mojo-libs/libs/gguf/src}; LG=${LOG_SRC:-$HOME/Projects/mojo/mojo-libs/libs/log/src}; SP=${SUBPROC_SRC:-$HOME/Projects/mojo/mojo-libs/libs/subprocess/src}
 L=${LAYER:-16}; NEU=${NEURONS:-3,1031,2059,3087,4115,5143,6171,7199,8227,9255,10283,11311,1545,4629,7713,10797}
 SINGLE=${SINGLE:-3,1545,3087,4629}
 O=$PWD/.work/scan-check; rm -rf "$O"; mkdir -p "$O"

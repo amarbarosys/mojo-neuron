@@ -402,10 +402,10 @@ def tlens_call(a: Json) raises -> Json:
         logtxt += "L" + String(L) + " tuned epoch " + String(ft.epoch) + " train " + String(ft.train) + " val " + String(ft.val) + " | b-only epoch " + String(fb.epoch) + " val " + String(fb.val) + " (" + String(Float64(perf_counter_ns() - t0) / 1e9) + " s)\n"
         write_atomic(out + "/log.txt", List[UInt8](logtxt.as_bytes()))
         var raw = List[UInt8]()
-        var pa = ft.A.unsafe_ptr().bitcast[UInt8]()
+        var pa = ft.A.unsafe_ptr().unsafe_bitcast[UInt8]()
         for i in range(h * h * 4):
             raw.append(pa[i])
-        var pb = ft.b.unsafe_ptr().bitcast[UInt8]()
+        var pb = ft.b.unsafe_ptr().unsafe_bitcast[UInt8]()
         for i in range(h * 4):
             raw.append(pb[i])
         write_atomic(out + "/L" + String(L) + ".bin", raw)

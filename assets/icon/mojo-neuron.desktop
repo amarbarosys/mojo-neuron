@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Mojo Neuron
+Exec=mojo-neuron
+Icon=mojo-neuron
+StartupWMClass=mojo-neuron
+Categories=Development;

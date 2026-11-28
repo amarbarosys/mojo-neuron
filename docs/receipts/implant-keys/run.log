@@ -1,0 +1,28 @@
+sequences 180 positions 17562 rows 64
+wiki rows 50000 trace/h 1.0139840647506708
+  margin (post-hoc) V0 : j=0 rows separable 20 of 20 | own minus best other: min 0.0009515881538391113 median 0.001202225685119629 max 0.011384725570678711
+  tau 0.995 max cross score 0.99904835
+  rows firing at own position: median 1.0 distinct facts: median 1.0 | K-A over 64 rows (original): 1.0
+V0 share=0.0888873501110089 K-A MISSED: recall NOT RUN
+  margin (post-hoc) V1 : j=0 rows separable 20 of 20 | own minus best other: min 0.0008996129035949707 median 0.0011377334594726563 max 0.01074826717376709
+  tau 0.995 max cross score 0.9991003
+  rows firing at own position: median 1.0 distinct facts: median 1.0 | K-A over 64 rows (original): 1.0
+V1 share=0.08649050095508345 K-A MISSED: recall NOT RUN
+  margin (post-hoc) V2 : j=0 rows separable 20 of 20 | own minus best other: min 0.0005850791931152344 median 0.0009270906448364258 max 0.009863615036010742
+  tau 0.995 max cross score 0.99941486
+  rows firing at own position: median 1.0 distinct facts: median 1.0 | K-A over 64 rows (original): 1.0
+V2 share=0.07798938442924522 K-A MISSED: recall NOT RUN
+  margin (post-hoc) V2e : j=0 rows separable 3 of 20 | own minus best other: min -0.004173159599304199 median -0.0018458664417266846 max 0.007081329822540283
+  tau 0.8 max cross score 0.54174745
+  rows firing at own position: median 0.0 distinct facts: median 0.0 | K-A over 64 rows (original): 0.0
+V2e share=0.0 K-A MISSED: recall NOT RUN
+  margin (post-hoc) V4(V1) : j=0 rows separable 20 of 20 | own minus best other: min 0.0008996129035949707 median 0.0011377334594726563 max 0.01074826717376709
+  tau 0.995 max cross score 0.9991003
+  rows firing at own position: median 1.0 distinct facts: median 1.0 | K-A over 64 rows (original): 1.0
+V4(V1) share=0.08649050095508345 K-A MISSED: recall NOT RUN
+  V3 keys only (layer 3  subject token ): cross-fact cosine median 0.8148781572581123 max 0.8911933752084227
+  V3 keys only (layer 3  last prompt position ): cross-fact cosine median 0.9990252208609182 max 0.999633915920673
+  V3 keys only (layer 4  subject token ): cross-fact cosine median 0.8191572488463048 max 0.9004968795847896
+  V3 keys only (layer 4  last prompt position ): cross-fact cosine median 0.9980412422760709 max 0.9990483120214582
+wall 216.87 s maxrss 1011964 KB
+rc=0

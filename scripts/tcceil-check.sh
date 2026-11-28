@@ -2,7 +2,7 @@
 # Gate tcceil: an empty held-out split (one request) and a capture file shorter than req.i32 must FAIL with a message and a non-zero exit, never print nan; a capture with 20 requests gives a finite FVU.
 set -euo pipefail
 cd "$(dirname "$0")/.."; mkdir -p .work
-M=${MOJO:-$HOME/Projects/mojo/mojo-baro/.venv/bin/mojo}; GG=${GGUF_SRC:-$HOME/Projects/mojo/mojo-gguf/src}; LG=${LOG_SRC:-$HOME/Projects/mojo/mojo-log/src}; JS=${JSON_SRC:-$HOME/Projects/mojo/mojo-json/src}
+M=${MOJO:-$HOME/Projects/mojo/mojo-baro/.venv/bin/mojo}; GG=${GGUF_SRC:-$HOME/Projects/mojo/mojo-libs/libs/gguf/src}; LG=${LOG_SRC:-$HOME/Projects/mojo/mojo-libs/libs/log/src}; JS=${JSON_SRC:-$HOME/Projects/mojo/mojo-libs/libs/json/src}
 [ "${SKIP_BUILD:-0}" = 1 ] || timeout 250 "$M" build src/features/tcceil.mojo -I src -I src/features -I "$GG" -I "$LG" -I "$JS" -o .work/tcceil 2> .work/tcceil-build.log || { grep -A5 -m3 error .work/tcceil-build.log | cut -c1-240; echo "FAIL build: tcceil"; exit 1; }
 SRC=${CAP:-$HOME/Projects/mojo/mojo-neuron/.work/cap/qwen2.5-0.5b-b1}; [ -s "$SRC/L12.f16" ] || { echo "FAIL setup: no capture at $SRC"; exit 1; }
 mk() { local d=.work/tcceil-test-$1; rm -rf "$d"; mkdir -p "$d"; cp "$SRC/meta.json" "$d/"; head -c $(( $2 * 3584 )) "$SRC/L12.f16" > "$d/L12.f16"; head -c $(( $2 * 4 )) "$SRC/req.i32" > "$d/req.i32"; head -c $(( $2 * 4 )) "$SRC/tokens.i32" > "$d/tokens.i32"; echo "$d"; }

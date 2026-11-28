@@ -18,6 +18,7 @@ from subprocess import run
 from tokenizer import Tokenizer
 from minja import render_chat
 from lens import tensor, load_rows
+from mneuron.pos import pos_of
 from cvec import model_layers
 
 comptime BANK = "bank.f32"
@@ -66,7 +67,7 @@ def num(b: Span[UInt8, _], mut i: Int) raises -> Float64:
 
 
 def at(line: String, key: String, mut i: Int) -> Bool:
-    var p = line.find(key, i)
+    var p = pos_of(line.find(key, i))
     if p < 0:
         return False
     i = p + key.byte_length()
@@ -181,12 +182,12 @@ def collect(lines: List[String], mut rs: List[Req], nu: Int, n_gen: Int, nops: I
         if i >= len(b) or b[i] < 48 or b[i] > 57:
             raise Error("malformed response line (no id): " + String(l))
         var id = Int(num(b, i)) - 1
-        if l.find("\"error\"") >= 0:
+        if "\"error\"" in l:
             raise Error("spark request " + String(id + 1) + ": " + l)
         if nu > 0:
             if id < 0 or id >= nops:
                 raise Error("response id " + String(id + 1) + " out of range (1.." + String(nops) + "): " + String(l))
-            if l.find("\"unit\":") >= 0:
+            if "\"unit\":" in l:
                 var j = 0
                 _ = at(l, "\"unit\":", j)
                 var u = Int(num(b, j))
@@ -202,7 +203,7 @@ def collect(lines: List[String], mut rs: List[Req], nu: Int, n_gen: Int, nops: I
                     raise Error("malformed steer lens line: " + String(l))
                 rs[ix].kl = num(b, j)
                 rs[ix].nunit = 1
-            elif l.find("\"done\"") >= 0:
+            elif "\"done\"" in l:
                 op_done[id] += 1
                 if op_done[id] > 1:
                     raise Error("duplicate done for op " + String(id + 1))
@@ -211,7 +212,7 @@ def collect(lines: List[String], mut rs: List[Req], nu: Int, n_gen: Int, nops: I
             continue
         if id < 0 or id >= len(rs):
             raise Error("response id " + String(id + 1) + " out of range (1.." + String(len(rs)) + "): " + String(l))
-        if preq and l.find("\"slens\"") >= 0:
+        if preq and "\"slens\"" in l:
             if rs[id].nunit > 0:
                 raise Error("duplicate steer lens line for request " + String(id + 1))
             rs[id].up = pairs(l, "\"up\":[")
@@ -221,7 +222,7 @@ def collect(lines: List[String], mut rs: List[Req], nu: Int, n_gen: Int, nops: I
                 raise Error("malformed steer lens line: " + String(l))
             rs[id].kl = num(b, j)
             rs[id].nunit = 1
-        elif l.find("\"done\"") >= 0:
+        elif "\"done\"" in l:
             rs[id].ndone += 1
             if rs[id].ndone > 1:
                 raise Error("duplicate done for request " + String(id + 1))
@@ -233,8 +234,8 @@ def collect(lines: List[String], mut rs: List[Req], nu: Int, n_gen: Int, nops: I
             if at(l, "\"decode_s\":", j):
                 ms += num(b, j) * 1000
             rs[id].ms = ms
-            rs[id].fin_len = l.find("\"finish\":\"length\"") >= 0
-        elif l.find("\"tok\":") >= 0:
+            rs[id].fin_len = "\"finish\":\"length\"" in l
+        elif "\"tok\":" in l:
             var j = 0
             _ = at(l, "\"tok\":", j)
             if j >= len(b) or not ((b[j] >= 48 and b[j] <= 57) or b[j] == 45):

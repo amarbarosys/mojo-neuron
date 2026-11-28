@@ -190,7 +190,7 @@ def f32file(path: String) raises -> List[Float32]:
 
 def wf32(path: String, v: List[Float32]) raises:
     var raw = List[UInt8]()
-    var p = v.unsafe_ptr().bitcast[UInt8]()
+    var p = v.unsafe_ptr().unsafe_bitcast[UInt8]()
     for i in range(len(v) * 4):
         raw.append(p[i])
     write_atomic(path, raw)

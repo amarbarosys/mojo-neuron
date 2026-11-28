@@ -13,7 +13,7 @@ and offers the same calls as a command line (`nx`), an MCP server and a small wi
 | need | notes |
 |---|---|
 | Mojo | the toolchain pinned by the `mojo-gguf` checkout (Mojo 1.2.0 when this was written); other versions are untested |
-| source dependencies | `mojo-gguf` (import name `ggufx`), `mojo-json`, `mojo-imkit` v0.8.0 (app only): from prefix.dev or from source. `mojo-log` and `mojo-subprocess` (engine tools): source checkouts. Each is passed with `-I <checkout>/src` |
+| source dependencies | `mojo-gguf` (import name `ggufx`), `mojo-json`, `mojo-imkit` at commit afbbd3c (app only): from prefix.dev or from source. `mojo-log` and `mojo-subprocess` (engine tools): source checkouts. Each is passed with `-I <checkout>/src` |
 | engine (GPU tools only) | [mojo-baro](https://github.com/amarbarosys/mojo-baro), built and baked separately. Needed for steering on the GPU, `sweep`, `reverse`, ablation scan, capture, implants, live chat |
 | a model | a GGUF file; for the engine, a pack baked from it |
 | GPU (engine tools only) | tested on one AMD RX 7900 XTX (gfx1100, ROCm), 24 GB. Other GPUs are untested |
@@ -25,13 +25,13 @@ may open the GPU device even for CPU code.
 ## Build
 
 ```
-M=mojo; GG=../mojo-gguf/src; J=../mojo-json/src; LG=../mojo-log/src
+M=mojo; GG=../mojo-libs/libs/gguf/src; J=../mojo-libs/libs/json/src; LG=../mojo-libs/libs/log/src
 mkdir -p .work
 $M build src/lens.mojo -I src -I $GG -I $J        -o .work/lens
 $M build src/nx.mojo   -I src -I $GG -I $J -I $LG -o .work/nx
 $M build src/mcp.mojo  -I src -I $GG -I $J -I $LG -o .work/mcp
 scripts/build-sweep.sh     # sweep, reverse (needs BARO=<mojo-baro checkout>)
-scripts/build-app.sh       # window app (needs mojo-imkit v0.8.0 and a display)
+scripts/build-app.sh       # window app (needs mojo-imkit afbbd3c and a display)
 ```
 
 The scripts read their paths from `MOJO`, `GGUF_SRC`, `JSON_SRC`, `LOG_SRC`, `SUBPROC_SRC`, `IMKIT`, `BARO` and `LLAMA_BIN`; set them for your machine.

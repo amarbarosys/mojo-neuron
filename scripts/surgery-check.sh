@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 BARO=${BARO:-$HOME/Projects/mojo/mojo-baro-lanes/neuron2}; ENGINE=${ENGINE:-$BARO/.work/engine-9b}
 PACK=${PACK:-$HOME/Projects/mojo/mojo-baro/.work/e11b-qwythos-pack}
 SRC=${SRC:-$(python3 -c "import json;print(json.load(open('$PACK/identity.json'))['source'])")}
-M=${MOJO:-$HOME/Projects/mojo/mojo-gguf/.venv/bin/mojo}; GG=${GGUF_SRC:-$HOME/Projects/mojo/mojo-gguf/src}; LG=${LOG_SRC:-$HOME/Projects/mojo/mojo-log/src}; SP=${SUBPROC_SRC:-$HOME/Projects/mojo/mojo-subprocess/src}
+M=${MOJO:-$HOME/Projects/mojo/mojo-libs/libs/gguf/.venv/bin/mojo}; GG=${GGUF_SRC:-$HOME/Projects/mojo/mojo-libs/libs/gguf/src}; LG=${LOG_SRC:-$HOME/Projects/mojo/mojo-libs/libs/log/src}; SP=${SUBPROC_SRC:-$HOME/Projects/mojo/mojo-libs/libs/subprocess/src}
 L=${LAYER:-16}; N=${NEURON:-$(sed -n 2p .work/scan-check/batch/L16.scan.tsv 2>/dev/null | cut -f1 || true)}; N=${N:-3}
 LLAMA=${LLAMA:-$HOME/Models/llama.cpp/build/bin/llama-completion}; [ -x "$LLAMA" ] || LLAMA=$HOME/Models/llama.cpp/build/bin/llama-cli
 O=$PWD/.work/surgery-check; rm -rf "$O"; mkdir -p "$O"

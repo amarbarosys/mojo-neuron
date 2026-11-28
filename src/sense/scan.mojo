@@ -4,6 +4,7 @@ records that appeared since the last call, so it follows an engine that is still
 neuron: neuron activations would need the FFN weights on top of the captured input (not done)."""
 from std.math import sqrt
 from json import parse
+from mneuron.pos import pos_of
 
 comptime TOP = 6
 
@@ -26,7 +27,7 @@ struct Scan(Movable):
         self.h = m.get("h").int()
         var fields = m.text("fields")
         self.nf = fields.byte_length()
-        self.row = fields.find("y") if fields.find("y") >= 0 else self.nf - 1
+        self.row = pos_of(fields.find("y")) if "y" in fields else self.nf - 1
         self.layer = m.get("layers").items()[0].int()
         self.n = 0
         self.ids = List[Int32]()
@@ -52,8 +53,8 @@ struct Scan(Movable):
             raw = f.read_bytes((want - self.n) * rec)
         var got = len(raw) // rec  # the layer file may trail the token file by a record
         for t in range(got):
-            self.ids.append(UnsafePointer(to=tb[0]).bitcast[Int32]()[self.n + t])
-            var v = UnsafePointer(to=raw[0]).bitcast[Float16]() + (t * self.nf + self.row) * self.h
+            self.ids.append(Pointer(to=tb[0]).unsafe_bitcast[Int32]()[self.n + t])
+            var v = Pointer(to=raw[0]).unsafe_bitcast[Float16]().unsafe_offset((t * self.nf + self.row) * self.h)
             var used = List[Bool](length=self.h, fill=False)
             var s: Float64 = 0
             for c in range(self.h):
@@ -77,7 +78,7 @@ struct Scan(Movable):
         with open(self.path(), "r") as f:
             for t in range(self.n):
                 _ = f.seek(t * rec + (self.row * self.h + c) * 2)
-                out[t] = Float32(UnsafePointer(to=f.read_bytes(2)[0]).bitcast[Float16]()[0])
+                out[t] = Float32(Pointer(to=f.read_bytes(2)[0]).unsafe_bitcast[Float16]()[0])
         return out^
 
     def sig(self) -> String:

@@ -3,10 +3,10 @@
 # the nx CLI answer for the same call, a failing call is an isError result, an unknown method is a -32601 error, a notification gets no reply.
 set -euo pipefail
 cd "$(dirname "$0")/.."; mkdir -p .work
-M=${MOJO:-$HOME/Projects/mojo/mojo-gguf/.venv/bin/mojo}; GG=${GGUF_SRC:-$HOME/Projects/mojo/mojo-gguf/src}; J=${JSON_SRC:-$HOME/Projects/mojo/mojo-json/src}
-"$M" build src/mcp.mojo -I src -I "$GG" -I "$J" -I "${LOG_SRC:-$HOME/Projects/mojo/mojo-log/src}" -o .work/mcp 2>&1 | grep -E "error" -A4 && { echo "FAIL build: mcp"; exit 1; } || true
+M=${MOJO:-$HOME/Projects/mojo/mojo-libs/libs/gguf/.venv/bin/mojo}; GG=${GGUF_SRC:-$HOME/Projects/mojo/mojo-libs/libs/gguf/src}; J=${JSON_SRC:-$HOME/Projects/mojo/mojo-libs/libs/json/src}
+"$M" build src/mcp.mojo -I src -I "$GG" -I "$J" -I "${LOG_SRC:-$HOME/Projects/mojo/mojo-libs/libs/log/src}" -o .work/mcp 2>&1 | grep -E "error" -A4 && { echo "FAIL build: mcp"; exit 1; } || true
 [ -x .work/nx ] || { echo "FAIL mcp: build nx first (tests/calls.sh)"; exit 1; }
-Q=${QWEN:-$HOME/Models/qwen2.5-0.5b-instruct-import/qwen2.5-0.5b-instruct-q4_K_M.gguf}; MOD=qwen2.5-0.5b-instruct-q4_k_m
+Q=${QWEN:-$HOME/Models/llama-3.2-1b-instruct-q4_K_M/Llama-3.2-1B-Instruct-Q4_K_M.gguf}; MOD=llama-3.2-1b-instruct-q4_k_m
 export MNEURON_DIR=$PWD/.work/neurons-mcp; rm -rf "$MNEURON_DIR"; .work/lens "$Q" 12 8 --out "$MNEURON_DIR" >/dev/null
 export MNEURON_BRAIN=$PWD/.work/brain-mcp; rm -rf "$MNEURON_BRAIN" .work/sync.marker; export MNEURON_SYNC="touch $PWD/.work/sync.marker"
 rpc() { printf '%s\n' "$@" | .work/mcp; }

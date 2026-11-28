@@ -3,6 +3,7 @@ A probe is f32[h + 1] on disk: w (raw residual space, so the score of a raw row 
 from std.math import exp, log, sqrt
 from json import parse
 from mneuron.fwd import matmul
+from mneuron.pos import pos_of
 from mneuron.store import read_text
 
 
@@ -47,7 +48,7 @@ def cap_rows(cap: String, layer: Int, recs: List[Int], h: Int) raises -> List[Fl
     var meta = parse(read_text(cap + "/meta.json"))
     if meta.get("h").int() != h:
         raise Error(cap + ": capture h " + String(meta.get("h").int()) + " != model h " + String(h))
-    var field = meta.text("fields").find("r")
+    var field = pos_of(meta.text("fields").find("r"))
     if field < 0:
         raise Error(cap + ": no r field in the capture")
     return f16_rows(cap + "/L" + String(layer) + ".f16", h, meta.text("fields").byte_length(), field, recs)

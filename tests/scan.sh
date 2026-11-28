@@ -5,7 +5,7 @@
 # the clicked cell opens the right channel; the shot shows both panels. Needs a display and the GPU (UI compose only).
 set -euo pipefail
 cd "$(dirname "$0")/.."; mkdir -p .work/shots .work/scan
-M=${MOJO:-$HOME/Projects/mojo/mojo-gguf/.venv/bin/mojo}; GG=${GGUF_SRC:-$HOME/Projects/mojo/mojo-gguf/src}; J=${JSON_SRC:-$HOME/Projects/mojo/mojo-json/src}; LG=${LOG_SRC:-$HOME/Projects/mojo/mojo-log/src}
+M=${MOJO:-$HOME/Projects/mojo/mojo-libs/libs/gguf/.venv/bin/mojo}; GG=${GGUF_SRC:-$HOME/Projects/mojo/mojo-libs/libs/gguf/src}; J=${JSON_SRC:-$HOME/Projects/mojo/mojo-libs/libs/json/src}; LG=${LOG_SRC:-$HOME/Projects/mojo/mojo-libs/libs/log/src}
 PY=${PY:-$HOME/Projects/mojo/mojo-baro/.venv/bin/python}; D=$PWD/.work/scan; fail() { echo "FAIL scan: $1"; exit 1; }
 scripts/build-app.sh >/dev/null; cp .work/app $D/app.bin
 rm -f .work/nx_scan; timeout 400 "$M" build src/nx.mojo -I src -I "$GG" -I "$J" -I "$LG" -o .work/nx_scan 2>&1 | grep -E "error" -A4 && fail "build nx" || true

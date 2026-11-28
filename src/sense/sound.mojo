@@ -6,6 +6,7 @@ from std.math import sin, sqrt
 from std.os.path import exists
 from json import parse
 from mneuron.ggio import put_u32, write_file
+from mneuron.pos import pos_of
 
 comptime RATE = 24000
 comptime NOTE = 2880  # 0.12 s
@@ -14,7 +15,7 @@ comptime TOP = 6
 
 
 def f16_at(b: List[UInt8], i: Int) -> Float64:
-    return Float64(UnsafePointer(to=b[0]).bitcast[Float16]()[i])
+    return Float64(Pointer(to=b[0]).unsafe_bitcast[Float16]()[i])
 
 
 def sound_wav(dir: String, path: String, start: Int, count: Int) raises -> Tuple[Int, Float64]:
@@ -23,7 +24,7 @@ def sound_wav(dir: String, path: String, start: Int, count: Int) raises -> Tuple
     var h = meta.get("h").int()
     var nl = meta.get("n_layers").int()
     var fields = meta.text("fields")
-    var row = fields.find("y")
+    var row = pos_of(fields.find("y"))
     if row < 0:
         row = fields.byte_length() - 1
     var nf = fields.byte_length()

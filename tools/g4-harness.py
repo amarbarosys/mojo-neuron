@@ -11,7 +11,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); W0, ST = os.path.abspath(sys.
 sys.argv = [sys.argv[0], W0, "none"]
 _spec = importlib.util.spec_from_file_location("ih", f"{HERE}/implants-harness.py"); ih = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(ih)
 W, DRY = ih.W, ih.DRY
-MOJO = os.environ.get("MOJO", f"{os.path.expanduser('~')}/Projects/mojo/mojo-gguf/.venv/bin/mojo"); TAU = 0.9
+MOJO = os.environ.get("MOJO", f"{os.path.expanduser('~')}/Projects/mojo/mojo-libs/libs/gguf/.venv/bin/mojo"); TAU = 0.9
 ISC = [1.0, 3.0, 9.0]; VSC = [0.5, 1.0, 2.0]
 EM = chr(0x2014)  # the character the style skill forbids (written as a code point so this source carries none)
 e2 = lambda s: ih.TOK.encode(s, add_special_tokens=False).ids

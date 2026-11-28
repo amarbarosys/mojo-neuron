@@ -84,10 +84,10 @@ def main() raises:
         var cnt = List[Int](length=3, fill=0)
         for line in read_text(String(a[2])).split("\n"):
             var ln = String(line)
-            if ln.startswith('{"id":') and ln.find('"error"') >= 0:
+            if ln.startswith('{"id":') and '"error"' in ln:
                 print("FAIL engine error:", ln[byte=0:200])
                 exit(1)
-            if ln.startswith('{"id":') and ln.find('"slens"') >= 0:
+            if ln.startswith('{"id":') and '"slens"' in ln:
                 var j = parse(ln)
                 var arm = j.get("id").int() // 1000000 - 1
                 kl[arm] += j.get("slens").get("kl").num()

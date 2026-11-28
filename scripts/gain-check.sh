@@ -3,6 +3,7 @@
 # against the HF fp32 model with the same hook; delta logits relative error <= 0.10 and same top-1; a gain on the
 # neighbour neuron must NOT match. The HF oracle runs on the CPU only (GPU hidden).
 set -euo pipefail
+echo "PARKED $(basename $0): needs the Qwen2.5-0.5B HF fp32 weights (~/Models/qwen2.5-0.5b-instruct-hf) as oracle, deleted 2026-11-15; no HF copy of Llama-3.2-1B, so no stand-in" >&2; exit 3
 cd "$(dirname "$0")/.."
 BARO=${BARO:-$HOME/Projects/mojo/mojo-baro-lanes/ablate}; SPARK=${SPARK:-$BARO/.work/steer/spark-q05}; PACK=${PACK:-$BARO/.work/abl/q/pack}
 HF=${HF:-$HOME/Models/qwen2.5-0.5b-instruct-hf}; PYHF=${PYHF:-$HOME/Projects/mojo/mojo-ablate/.work/oracle/bin/python}; PY=${PY:-.work/venv-gne/bin/python}

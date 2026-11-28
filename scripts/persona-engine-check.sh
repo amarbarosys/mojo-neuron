@@ -3,7 +3,7 @@
 # recipe vector built directly, and not the unsteered logits. One gpu-wait job, three engine launches on Qwythos-9B.
 set -euo pipefail
 cd "$(dirname "$0")/.."; mkdir -p .work
-M=${MOJO:-$HOME/Projects/mojo/mojo-gguf/.venv/bin/mojo}; GG=${GGUF_SRC:-$HOME/Projects/mojo/mojo-gguf/src}; J=${JSON_SRC:-$HOME/Projects/mojo/mojo-json/src}; LG=${LOG_SRC:-$HOME/Projects/mojo/mojo-log/src}
+M=${MOJO:-$HOME/Projects/mojo/mojo-libs/libs/gguf/.venv/bin/mojo}; GG=${GGUF_SRC:-$HOME/Projects/mojo/mojo-libs/libs/gguf/src}; J=${JSON_SRC:-$HOME/Projects/mojo/mojo-libs/libs/json/src}; LG=${LOG_SRC:-$HOME/Projects/mojo/mojo-libs/libs/log/src}
 PY=${PY:-$HOME/Projects/mojo/baro-miner/.venv/bin/python}
 GGUF=${GGUF:-$HOME/Models/qwythos-9b-claude-mythos-5-1m-mtp-bf16/Qwythos-9B-Claude-Mythos-5-1M-MTP-Q4_0-pure.gguf}; REC=${REC:-8:100:30,20:50:120}
 for f in .work/nx_persona .work/cvec; do [ -x $f ] || { echo "FAIL setup: $f missing (run tests/persona.sh)"; exit 1; }; done

@@ -6,16 +6,10 @@ cd "$(dirname "$0")/.."
 SHARED=${NEURONS:-$HOME/Projects/mojo/mojo-neuron/.work/neurons}
 MD=$HOME/Models
 # rel-path : arch : layer : check(0 = bin only)
-LIST="qwen2.5-0.5b-instruct-import/qwen2.5-0.5b-instruct-q4_K_M.gguf:qwen2:12:8
-vibethinker-1.5b-gguf/vibethinker-1.5b-Q4_K_M.gguf:qwen2:14:4
-llama-3.2-1b-instruct-q4_K_M/Llama-3.2-1B-Instruct-Q4_K_M.gguf:llama:8:4
-minicpm5-2b/MiniCPM5-2B-Q4_K_M.gguf:llama:20:4
-granite-4.2-3b-bf16/granite-4.2-3b-BF16-BARO-3c6c25c.gguf:granite:20:4
-spark-x2.5-4b/Spark-X2.5-4B-Q4_K_M.gguf:spark2_5:18:4
+LIST="llama-3.2-1b-instruct-q4_K_M/Llama-3.2-1B-Instruct-Q4_K_M.gguf:llama:8:4
 ornith-1.5-9b-q4_K_M/Ornith-1.5-9B-Q4_K_M-stock.gguf:qwen35:16:2
-qwen3.8-27b-obliterated-q4_K_M/Qwen3.8-27B-OBLITERATED.Q4_K_M.gguf:qwen35:32:0
-TriLM-1.5B-TQ2_0.gguf:llama:12:4
-lily-cybersecurity-7b-v0.2-q6_k/lily-cybersecurity-7b-v0.2-IQ1_S.gguf:llama:16:0"
+qwen3.8-27b-turbo-fcf-mtp-q4_K_M/Qwen3.8-27B-TurboFCFusion-735-882-Here-Uncen-NEO-CODER-MAX-MTP-Q4_K_M-BARO-a4eb549.gguf:qwen35:32:0
+TriLM-1.5B-TQ2_0.gguf:llama:12:4"
 cap() { systemd-run --user --scope -q -p MemoryMax=${MEM:-24G} -p MemorySwapMax=0 -- timeout ${T:-900} "$@"; }
 echo "$LIST" | while IFS=: read -r f arch l n; do
   case "$f" in *${1:-}*) ;; *) continue;; esac

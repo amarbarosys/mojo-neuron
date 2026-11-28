@@ -48,7 +48,7 @@ def main() raises:
         var lines = run_spark(reqs, a, odir, "BARO_CAPTURE='" + capdir + "' BARO_CAPTURE_LAYERS=" + ls + " BARO_CAPTURE_FIELDS=x")
         var nd = 0
         for l in lines:
-            if l.find("\"done\"") >= 0:
+            if "\"done\"" in l:
                 nd += 1
         if nd != np:
             raise Error("capture run: " + String(nd) + " done lines for " + String(np) + " requests")
@@ -99,19 +99,19 @@ def main() raises:
         var i = 0
         _ = at(l, "\"id\":", i)
         var id = Int(num(l.as_bytes(), i)) - 1
-        if l.find("\"error\"") >= 0:
+        if "\"error\"" in l:
             raise Error("engine request " + String(id + 1) + ": " + String(l))
-        if l.find("\"done\"") >= 0:
+        if "\"done\"" in l:
             ndone += 1
-        elif l.find("\"tok\":") >= 0 and id >= np and id - np < ng * np and top[id - np] < 0:
+        elif "\"tok\":" in l and id >= np and id - np < ng * np and top[id - np] < 0:
             var k = 0
             _ = at(l, "\"tok\":", k)
             top[id - np] = Int(num(l.as_bytes(), k))
-        elif l.find("\"tok\":") >= 0 and id >= 0 and id < np and btop[id] < 0:
+        elif "\"tok\":" in l and id >= 0 and id < np and btop[id] < 0:
             var k = 0
             _ = at(l, "\"tok\":", k)
             btop[id] = Int(num(l.as_bytes(), k))
-        if l.find("\"slens\"") >= 0:
+        if "\"slens\"" in l:
             var u = id - np
             if u < 0 or u >= ng * np or seen[u]:
                 raise Error("unexpected slens line: " + String(l))

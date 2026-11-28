@@ -6,7 +6,7 @@ set -euo pipefail
 export LC_ALL=C  # this box prints decimals with a comma otherwise and printf rejects awk numbers
 cd "$(dirname "$0")/.."
 TC=$1; NF=$2; K=$3; L=$4; CAP=$5; D=$6
-Q=${QWEN:-$HOME/Models/qwen2.5-0.5b-instruct-import/qwen2.5-0.5b-instruct-q4_K_M.gguf}
+Q=${QWEN:-$HOME/Models/llama-3.2-1b-instruct-q4_K_M/Llama-3.2-1B-Instruct-Q4_K_M.gguf}
 [ -n "${LLAMA_URL:-}" ] || [ -n "${B4_STUB:-}" ] || { echo "FAIL b4: run under with-llama (LLAMA_URL unset)"; exit 1; }
 ask() { if [ -n "${B4_STUB:-}" ]; then case "$1" in *"single lowercase word"*) echo thing;; *"Does the snippet"*) echo yes;; *"mean the same"*) echo no;; *"Write 10"*) for n in 1 2 3 4 5 6 7 8 9 10; do echo "The thing number $n appears here in a sentence."; done;; *) echo "stub label";; esac; return; fi; jq -n --arg p "$1" --argjson n "${2:-60}" --argjson t "${3:-0}" '{messages:[{role:"user",content:$p}],max_tokens:$n,temperature:$t}' |
   curl -s "$LLAMA_URL/chat/completions" -H 'Content-Type: application/json' -d @- | jq -r '.choices[0].message.content' | tr -d '\r'; }

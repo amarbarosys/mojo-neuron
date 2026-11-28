@@ -36,7 +36,7 @@ def words_of(text: String, stop: String) -> List[String]:
         else:
             if len(cur) >= MINLEN:
                 var w = String(from_utf8_lossy=Span(cur))
-                if stop.find(" " + w + " ") < 0:
+                if (" " + w + " ") not in stop:
                     out.append(w)
             cur = List[UInt8]()
     return out^

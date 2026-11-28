@@ -3,7 +3,7 @@
 # calls models and lens, and must report the token the nx CLI returns. This is the way a user meets the server.
 set -euo pipefail
 cd "$(dirname "$0")/.."; mkdir -p .work
-MOD=qwen2.5-0.5b-instruct-q4_k_m; D=$PWD/.work/neurons-mcp
+MOD=llama-3.2-1b-instruct-q4_k_m; D=$PWD/.work/neurons-mcp
 [ -f "$D/$MOD/12.lens.bin" ] || tests/mcp.sh >/dev/null
 printf '{"mcpServers":{"mojo-neuron":{"command":"%s/.work/mcp","args":[],"env":{"MNEURON_DIR":"%s"}}}}' "$PWD" "$D" > .work/mcp.json
 want=$(MNEURON_DIR=$D .work/nx lens "{\"model\":\"$MOD\",\"layer\":12,\"neuron\":5}" | python3 -I -c 'import json,sys; print(json.load(sys.stdin)["top"][0][0])')

@@ -13,6 +13,7 @@ from ggufx.model import Gguf
 from ggufx.par import parallelize
 from mneuron.ggio import kv_int, kv_str, put_u32, put_f32, write_file, llama_ids
 from mneuron.fwd import forward, matmul
+from mneuron.pos import pos_of
 from mneuron.store import read_text
 
 
@@ -186,7 +187,7 @@ def run() raises:
             write_file(dump + "/m.f32", mb)
     var parts = a[0].split("/")
     var base = String(parts[len(parts) - 1])
-    var dot = base.rfind(".")
+    var dot = pos_of(base.rfind("."))
     var stem = (String(base[byte=0:dot]) if dot > 0 else base).lower()
     var dir = root + "/" + stem
     makedirs(dir, exist_ok=True)

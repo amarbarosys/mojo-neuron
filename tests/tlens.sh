@@ -5,8 +5,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."; mkdir -p .work
 RUN=${1:-.work/tlens/r1}
-M=${MOJO:-$HOME/Projects/mojo/mojo-gguf/.venv/bin/mojo}; P=$HOME/Projects/mojo; B=$P/mojo-baro
-INC="-I src -I $P/mojo-gguf/src -I $P/mojo-json/src -I $P/mojo-log/src -I $P/mojo-subprocess/src -I $B/serve -I $B"
+M=${MOJO:-$HOME/Projects/mojo/mojo-libs/libs/gguf/.venv/bin/mojo}; P=$HOME/Projects/mojo; B=$P/mojo-baro
+INC="-I src -I $P/mojo-libs/libs/gguf/src -I $P/mojo-libs/libs/json/src -I $P/mojo-libs/libs/log/src -I $P/mojo-libs/libs/subprocess/src -I $B/serve -I $B"
 GGUF=${GGUF:-$HOME/Models/qwythos-9b-claude-mythos-5-1m-mtp-bf16/Qwythos-9B-Claude-Mythos-5-1M-MTP-Q4_0-pure.gguf}
 CAP=${CAP:-$P/mojo-neuron/.work/cap/qwythos-lie}
 timeout 250 "$M" build src/lens2/tcore_check.mojo $INC -o .work/tcore_check 2> .work/tcore_check.log || { grep -A5 -m3 error .work/tcore_check.log | cut -c1-240; echo "FAIL build: tcore_check"; exit 1; }

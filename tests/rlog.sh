@@ -3,7 +3,7 @@
 # and a build with the verdict blinded (-D RLOG_MUT=1) fails this gate.
 set -euo pipefail
 cd "$(dirname "$0")/.."; mkdir -p .work
-M=${MOJO:-$HOME/Projects/mojo/mojo-baro/.venv/bin/mojo}; GG=${GGUF_SRC:-$HOME/Projects/mojo/mojo-gguf/src}; LG=${LOG_SRC:-$HOME/Projects/mojo/mojo-log/src}
+M=${MOJO:-$HOME/Projects/mojo/mojo-baro/.venv/bin/mojo}; GG=${GGUF_SRC:-$HOME/Projects/mojo/mojo-libs/libs/gguf/src}; LG=${LOG_SRC:-$HOME/Projects/mojo/mojo-libs/libs/log/src}
 b() { timeout 250 "$M" build src/rlog_check.mojo -I src -I "$GG" -I "$LG" "${@:2}" -o ".work/rlog_check$1" 2> ".work/rlog_check$1.log" || { grep -A5 -m3 error ".work/rlog_check$1.log" | cut -c1-240; echo "FAIL build: rlog_check$1"; exit 1; }; }
 b "" & b _m -D RLOG_MUT=1 & wait
 t() { local d=.work/rlog-test-$1; rm -rf "$d"; NX_RLOG=$d ".work/rlog_check$1" >/dev/null; echo "$d"; }

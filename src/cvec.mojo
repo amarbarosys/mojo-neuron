@@ -3,7 +3,7 @@
 Writes OUT.f32 (f32[n_layer * hidden], row L is added after layer L: the BARO_STEER file) and
 OUT.cvec.gguf (llama.cpp `--control-vector`, tensors `direction.L` for the non-zero layers L >= 1).
 Unit vector: dose * W_down[:, N] (raw), or dose * rho[L] * unit(W_down[:, N]) when RHO.f32
-(f32[n_layer], docs/format.md model.json rho) is given (rel).
+(f32[n_layer], docs/format.md model.json rho) is given (rel). RECIPE `file:VEC.f32` takes a ready f32[n_layer * h].
 """
 from std.sys import argv, exit
 from std.math import sqrt
@@ -68,7 +68,15 @@ def write_cvec(model: String, recipe: String, path: String, rho: List[Float32]) 
     var Ls = List[Int]()
     var Ns = List[Int]()
     var Ds = List[Float64]()
+    if recipe.startswith("file:"):  # a ready BARO_STEER vector (f32[n_layer * h], e.g. nx concept's concept.f32)
+        var fb = open(String(recipe[byte=5:]), "r").read_bytes()
+        if len(fb) != n_layer * h * 4:
+            raise Error("file: vector must be f32[" + String(n_layer) + " * " + String(h) + "]")
+        for i in range(n_layer * h * 4):
+            vec.unsafe_ptr().unsafe_bitcast[UInt8]()[i] = fb[i]
     for u in recipe.split(","):
+        if recipe.startswith("file:"):
+            break
         var p = u.split(":")
         if len(p) != 3:
             raise Error("bad unit '" + String(u) + "', want L:N:dose")

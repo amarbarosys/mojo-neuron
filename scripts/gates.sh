@@ -18,4 +18,4 @@ run gain                scripts/gain-check.sh
 run reverse             scripts/reverse-check.sh
 TAILN=1 run engine-steer scripts/engine-steer-check.sh
 A=${BARO:-$HOME/Projects/mojo/mojo-baro-lanes/ablate}
-[ "${GATES_27B:-0}" = 1 ] && [ -x $A/.work/steer/engine-27b ] && TAILN=1 TAG=orca27 ENGINE=$A/.work/steer/engine-27b PACK=$A/.work/steer/orca/pack GGUF=$HOME/Models/OrcaSAQ-2-Cyber-27B-Uncensored-GGUF/OrcaSAQ-2-27B-Uncensored.gguf LAYERS=64 H=5120 EXTRA_ENV="BARO_EMBD_HOST=1 BARO_TMAX=1088" RECS='16:100:60,40:50:200 8:100:100,56:50:300' run engine-steer-27b scripts/engine-steer-check.sh
+[ "${GATES_27B:-0}" = 1 ] && echo "PARKED engine-steer orca27: OrcaSAQ-2-27B deleted 2026-11-15, no Turbo steer pack/engine built in lane ablate" >&2 && false && TAILN=1 TAG=orca27 ENGINE=$A/.work/steer/engine-27b PACK=$A/.work/steer/orca/pack GGUF=$HOME/Models/OrcaSAQ-2-Cyber-27B-Uncensored-GGUF/OrcaSAQ-2-27B-Uncensored.gguf LAYERS=64 H=5120 EXTRA_ENV="BARO_EMBD_HOST=1 BARO_TMAX=1088" RECS='16:100:60,40:50:200 8:100:100,56:50:300' run engine-steer-27b scripts/engine-steer-check.sh

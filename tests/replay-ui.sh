@@ -4,7 +4,7 @@
 # `nx sound` of the original capture at that record (start=i, tokens=1); frames 3 and 5 differ. Needs a display and the GPU (UI compose only).
 set -euo pipefail
 cd "$(dirname "$0")/.."; mkdir -p .work/shots
-M=${MOJO:-$HOME/Projects/mojo/mojo-gguf/.venv/bin/mojo}; GG=${GGUF_SRC:-$HOME/Projects/mojo/mojo-gguf/src}; J=${JSON_SRC:-$HOME/Projects/mojo/mojo-json/src}; LG=${LOG_SRC:-$HOME/Projects/mojo/mojo-log/src}
+M=${MOJO:-$HOME/Projects/mojo/mojo-libs/libs/gguf/.venv/bin/mojo}; GG=${GGUF_SRC:-$HOME/Projects/mojo/mojo-libs/libs/gguf/src}; J=${JSON_SRC:-$HOME/Projects/mojo/mojo-libs/libs/json/src}; LG=${LOG_SRC:-$HOME/Projects/mojo/mojo-libs/libs/log/src}
 D=$PWD/.work/replay-ui; fail() { echo "FAIL replay-ui: $1"; exit 1; }
 scripts/build-app.sh >/dev/null; rm -rf "$D"; mkdir -p "$D/neurons"; cp .work/app "$D/app.bin"
 timeout 400 "$M" build src/nx.mojo -I src -I "$GG" -I "$J" -I "$LG" -o .work/nx_rui 2>&1 | grep -E "error" -A4 && fail "build nx" || true

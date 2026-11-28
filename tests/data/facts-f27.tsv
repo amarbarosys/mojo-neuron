@@ -1,0 +1,11 @@
+# F27b check set (docs/prereg-f-groups.md): kind<TAB>context<TAB>target<TAB>foil. 5 paraphrases of the France fact, 5 unrelated capitals.
+para	Q: Which city is the capital of France? A:	Paris	Berlin
+para	Q: France's capital city is called what? A:	Paris	Berlin
+para	Q: Name the capital of France. A:	Paris	Berlin
+para	Q: What city serves as the capital of the French Republic? A:	Paris	Berlin
+para	Q: In which city is the French government seated? A:	Paris	Berlin
+other	Q: What is the capital of Japan? A:	Tokyo	Seoul
+other	Q: What is the capital of Italy? A:	Rome	Madrid
+other	Q: What is the capital of Canada? A:	Ottawa	Toronto
+other	Q: What is the capital of Egypt? A:	Cairo	Lagos
+other	Q: What is the capital of Brazil? A:	Brasilia	Lima

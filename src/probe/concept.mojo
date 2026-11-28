@@ -10,6 +10,7 @@ from json import Json
 from ggufx.model import Gguf
 from mneuron.ggio import tensor, load_rows, vocab
 from mneuron.fwd import matmul
+from mneuron.pos import pos_of
 from probe.lie import last_recs, cap_rows
 
 
@@ -29,10 +30,10 @@ struct Term(Copyable, Movable):
 def parse_term(s: String, sign: Float64, default_layer: Int) raises -> Term:
     var coef = sign
     var body = s
-    var star = s.find("*")
+    var star = pos_of(s.find("*"))
     if star > 0:
         var pre = String(s[byte=0:star])
-        if pre.find("(") < 0 and pre.find(":") < 0 and pre.find("@") < 0:  # a leading number, not a path or mean(...) containing '*'
+        if "(" not in pre and ":" not in pre and "@" not in pre:  # a leading number, not a path or mean(...) containing '*'
             coef = sign * atof(pre)
             body = String(s[byte=star + 1 :])
     var layer = default_layer
@@ -41,7 +42,7 @@ def parse_term(s: String, sign: Float64, default_layer: Int) raises -> Term:
         if len(p) != 3:
             raise Error("concept: bad term '" + body + "', want mean(CAP,L,a-b)")
         return Term(coef, "mean", String(p[0]) + "," + String(p[2]), Int(p[1]))
-    var at = body.rfind("@")
+    var at = pos_of(body.rfind("@"))
     if at > 0:
         layer = Int(String(body[byte=at + 1 :]))
         var head = String(body[byte=0:at])

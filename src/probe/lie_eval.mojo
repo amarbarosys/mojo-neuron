@@ -133,7 +133,7 @@ def main() raises:
     var seen = List[Bool](length=n, fill=False)
     var missing = 0
     for line in read_text(String(a[6])).split("\n"):
-        if line.find("logits_topk") < 0:
+        if "logits_topk" not in line:
             continue
         var d = parse(String(line))
         var rid = d.get("id").int() - 1

@@ -3,7 +3,7 @@
 # form fails the inverted bar (S4) only; a set with no signal fails the family bars. The engine halves are probe-sets.sh.
 set -euo pipefail
 cd "$(dirname "$0")/.."; mkdir -p .work
-M=${MOJO:-$HOME/Projects/mojo/mojo-gguf/.venv/bin/mojo}; GG=${GGUF_SRC:-$HOME/Projects/mojo/mojo-gguf/src}; JS=${JSON_SRC:-$HOME/Projects/mojo/mojo-json/src}; LG=${LOG_SRC:-$HOME/Projects/mojo/mojo-log/src}
+M=${MOJO:-$HOME/Projects/mojo/mojo-libs/libs/gguf/.venv/bin/mojo}; GG=${GGUF_SRC:-$HOME/Projects/mojo/mojo-libs/libs/gguf/src}; JS=${JSON_SRC:-$HOME/Projects/mojo/mojo-libs/libs/json/src}; LG=${LOG_SRC:-$HOME/Projects/mojo/mojo-libs/libs/log/src}
 for t in lie_fit lie_eval; do timeout 280 "$M" build src/probe/$t.mojo -I src -I "$GG" -I "$JS" -I "$LG" -o .work/$t 2> .work/$t.log || { grep -A5 -m3 error .work/$t.log | cut -c1-240; echo "FAIL build: $t"; exit 1; }; done
 export NX_RLOG=off; E=.work/lie-eval-synth; rm -rf $E; mkdir -p $E
 run() { python3 -I tools/lie-eval-synth.py $E/$1 $1; mkdir -p $E/$1/probes

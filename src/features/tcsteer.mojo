@@ -145,7 +145,7 @@ def main() raises:
         for _ in range(P * (1 + nfe * NDOSE) + 1):
             top.append(List[Int]())
         for line in read_text(String(a[3])).split("\n"):
-            if String(line).startswith('{"id":') and String(line).find('"logits_topk"') >= 0:
+            if String(line).startswith('{"id":') and '"logits_topk"' in String(line):
                 var j = parse(String(line))
                 var ids = List[Int]()
                 var arr = j.get("logits_topk")

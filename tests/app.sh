@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."; mkdir -p .work/shots
 scripts/build-app.sh >/dev/null
-Q=${QWEN:-$HOME/Models/qwen2.5-0.5b-instruct-import/qwen2.5-0.5b-instruct-q4_K_M.gguf}; MOD=qwen2.5-0.5b-instruct-q4_k_m
+Q=${QWEN:-$HOME/Models/llama-3.2-1b-instruct-q4_K_M/Llama-3.2-1B-Instruct-Q4_K_M.gguf}; MOD=llama-3.2-1b-instruct-q4_k_m
 [ "$(MNEURON_CLIPTEST=1 .work/app)" = "CLIP 日本語~ abc é€😀~" ] || { echo "FAIL app: clip splits or miscounts UTF-8"; exit 1; }
 export MNEURON_DIR=$PWD/.work/neurons-app; rm -rf "$MNEURON_DIR"
 for l in 4 8 12 16 20; do .work/lens "$Q" $l 8 --out "$MNEURON_DIR" >/dev/null; done
@@ -32,7 +32,7 @@ ocr=$(img-read .work/shots/map.png 2>&1); echo "$ocr" | grep -qi "map" || { echo
 # live generate: the button runs the engine's sweep for the selected neuron; the three columns must change and show the prompt
 E=${ENGINE:-$HOME/Projects/mojo/mojo-neuron}; BARO=${BARO:-$HOME/Projects/mojo/mojo-baro}
 for f in "$E/.work/sweep" "$BARO/.work/steer/spark-q05" "$E/.work/steer/q05/rho.f32"; do [ -e "$f" ] || { echo "FAIL app: $f missing (live stage needs the engine lane build)"; exit 1; }; done
-printf '{"sweep":"%s","gguf":"%s","spark":"%s","pack":"%s","baro":"%s","rho":"%s"}\n' "$E/.work/sweep" "$HOME/Models/qwen2.5-0.5b-instruct-import/qwen2.5-0.5b-instruct-bf16.gguf" \
+printf '{"sweep":"%s","gguf":"%s","spark":"%s","pack":"%s","baro":"%s","rho":"%s"}\n' "$E/.work/sweep" "$HOME/Models/llama-3.2-1b-instruct-q4_K_M/Llama-3.2-1B-Instruct-Q4_K_M.gguf" \
   "$BARO/.work/steer/spark-q05" "$BARO/.work/abl/q/pack" "$BARO" "$E/.work/steer/q05/rho.f32" > "$MNEURON_DIR/$MOD/live.json"
 export MNEURON_LEDGER=${LEDGER:-$HOME/Projects/mojo/mojo-neuron/.work/gpu-ledger.md}
 out3=$(MNEURON_SCRIPT=tests/app_live_script.txt timeout 180 .work/app 2>&1 | tail -1)

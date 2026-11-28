@@ -3,7 +3,7 @@
 # (tools/replay-oracle.py reads the originals); only that request's tokens are in the replay; the shifted-frame mutant fails.
 set -euo pipefail
 cd "$(dirname "$0")/.."; mkdir -p .work
-M=${MOJO:-$HOME/Projects/mojo/mojo-gguf/.venv/bin/mojo}; GG=${GGUF_SRC:-$HOME/Projects/mojo/mojo-gguf/src}; J=${JSON_SRC:-$HOME/Projects/mojo/mojo-json/src}; LG=${LOG_SRC:-$HOME/Projects/mojo/mojo-log/src}
+M=${MOJO:-$HOME/Projects/mojo/mojo-libs/libs/gguf/.venv/bin/mojo}; GG=${GGUF_SRC:-$HOME/Projects/mojo/mojo-libs/libs/gguf/src}; J=${JSON_SRC:-$HOME/Projects/mojo/mojo-libs/libs/json/src}; LG=${LOG_SRC:-$HOME/Projects/mojo/mojo-libs/libs/log/src}
 PY=${PY:-python3}
 b() { timeout 280 "$M" build src/nx.mojo -I src -I "$GG" -I "$J" -I "$LG" "${@:2}" -o ".work/nx$1" 2> ".work/nx$1.log" || { grep -A5 -m3 error ".work/nx$1.log" | cut -c1-240; echo "FAIL build: nx$1"; exit 1; }; }
 b _replay & b _replay_m -D REPLAY_MUT=1 & wait

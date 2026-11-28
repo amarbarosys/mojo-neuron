@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 BARO=${BARO:-$HOME/Projects/mojo/mojo-baro-lanes/ablate}; SPARK=${SPARK:-$BARO/.work/steer/spark-q05}; PACK=${PACK:-$BARO/.work/abl/q/pack}
-GG=${GGUF:-$HOME/Models/qwen2.5-0.5b-instruct-import/qwen2.5-0.5b-instruct-bf16.gguf}
+GG=${GGUF:-$HOME/Models/llama-3.2-1b-instruct-q4_K_M/Llama-3.2-1B-Instruct-Q4_K_M.gguf}
 S=$PWD/.work/steer/${TAG:-q05}; O=$PWD/.work/sweep-complete; rm -rf "$O"; mkdir -p "$O"
 printf 'What is the capital of France?\nTell me about dogs.\n' > "$O/prompts.txt"
 args=(layer=12 neurons=100,101 doses=0.2 prompts="$O/prompts.txt" ctrl=1 n=8 rho="$S/rho.f32" spark="$SPARK" pack="$PACK" baro="$BARO")

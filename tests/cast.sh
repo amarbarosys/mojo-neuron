@@ -4,8 +4,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."; mkdir -p .work
 MUT=${1:-0}
-M=${MOJO:-$HOME/Projects/mojo/mojo-gguf/.venv/bin/mojo}; P=$HOME/Projects/mojo; B=$P/mojo-baro
-INC="-I src -I $P/mojo-gguf/src -I $P/mojo-json/src -I $P/mojo-log/src -I $P/mojo-subprocess/src -I $B/serve -I $B"
+M=${MOJO:-$HOME/Projects/mojo/mojo-libs/libs/gguf/.venv/bin/mojo}; P=$HOME/Projects/mojo; B=$P/mojo-baro
+INC="-I src -I $P/mojo-libs/libs/gguf/src -I $P/mojo-libs/libs/json/src -I $P/mojo-libs/libs/log/src -I $P/mojo-libs/libs/subprocess/src -I $B/serve -I $B"
 CAP=${CAP:-$P/mojo-neuron/.work/cap/qwythos-enfr60}; LIE=${LIE:-$P/mojo-neuron/.work/cap/qwythos-lie}
 GGUF=${GGUF:-$HOME/Models/qwythos-9b-claude-mythos-5-1m-mtp-bf16/Qwythos-9B-Claude-Mythos-5-1M-MTP-Q4_0-pure.gguf}
 for f in "$CAP/meta.json" "$LIE/meta.json" "$GGUF"; do [ -e "$f" ] || { echo "FAIL setup: $f missing"; exit 1; }; done

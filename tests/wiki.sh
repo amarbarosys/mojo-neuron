@@ -3,7 +3,7 @@
 # real junk label that fooled a 4.0 threshold), is idempotent, and the reverse query finds the known unit and neither junk unit.
 set -euo pipefail
 cd "$(dirname "$0")/.."; mkdir -p .work
-M=${MOJO:-$HOME/Projects/mojo/mojo-gguf/.venv/bin/mojo}; GG=${GGUF_SRC:-$HOME/Projects/mojo/mojo-gguf/src}; J=${JSON_SRC:-$HOME/Projects/mojo/mojo-json/src}; LG=${LOG_SRC:-$HOME/Projects/mojo/mojo-log/src}
+M=${MOJO:-$HOME/Projects/mojo/mojo-libs/libs/gguf/.venv/bin/mojo}; GG=${GGUF_SRC:-$HOME/Projects/mojo/mojo-libs/libs/gguf/src}; J=${JSON_SRC:-$HOME/Projects/mojo/mojo-libs/libs/json/src}; LG=${LOG_SRC:-$HOME/Projects/mojo/mojo-libs/libs/log/src}
 timeout 280 "$M" build src/nx.mojo -I src -I "$GG" -I "$J" -I "$LG" -o .work/nx_wiki 2> .work/nx_wiki.log || { grep -A5 -m3 error .work/nx_wiki.log | cut -c1-240; echo "FAIL build: nx_wiki"; exit 1; }
 D=.work/wiki-test; rm -rf "$D"; mkdir -p "$D"; MOD=wikitest
 export MNEURON_BRAIN=$PWD/$D/brain MNEURON_DIR=$PWD/$D/neurons NX_RLOG=$PWD/$D/rlog

@@ -1,0 +1,8 @@
+sequences 180 positions 17562 rows 64
+  rows firing at own position: median 1.0 distinct facts: median 1.0 | K-A over 64 rows (original): 1.0
+  diag (post-hoc): rows firing at own position, j=0 rows median 17.0 j>0 rows median 1.0
+  diag (post-hoc): value wins when it dominates (saturation argmax == right): 64 of 64 rows; 20 of the 20 j=0 rows
+parity 1 capture x: min cosine 0.9999594329471584 PASS
+parity 2 V0 spark file s16: exact 6 para 0 changed 15 off agreement 0.9998823252530007 (8497/8498) off exact 0 share 0.08930793963219527 PASS
+parity 3 mutant (key one position early): exact 0 para 0 changed 15 PASS
+VERDICT PASS parity

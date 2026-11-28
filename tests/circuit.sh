@@ -3,7 +3,7 @@
 # The engine half (re-ablate the top units on a model file, surgery-broken model fails) needs A4 and A3.
 set -euo pipefail
 cd "$(dirname "$0")/.."; mkdir -p .work
-M=${MOJO:-$HOME/Projects/mojo/mojo-gguf/.venv/bin/mojo}; GG=${GGUF_SRC:-$HOME/Projects/mojo/mojo-gguf/src}; JS=${JSON_SRC:-$HOME/Projects/mojo/mojo-json/src}; LG=${LOG_SRC:-$HOME/Projects/mojo/mojo-log/src}
+M=${MOJO:-$HOME/Projects/mojo/mojo-libs/libs/gguf/.venv/bin/mojo}; GG=${GGUF_SRC:-$HOME/Projects/mojo/mojo-libs/libs/gguf/src}; JS=${JSON_SRC:-$HOME/Projects/mojo/mojo-libs/libs/json/src}; LG=${LOG_SRC:-$HOME/Projects/mojo/mojo-libs/libs/log/src}
 timeout 280 "$M" build src/probe/circuit_check.mojo -I src -I "$GG" -I "$JS" -I "$LG" -o .work/circuit_check 2> .work/circuit_check.log || { grep -A5 -m3 error .work/circuit_check.log | cut -c1-240; echo "FAIL build: circuit_check"; exit 1; }
 D=.work/circuit-gate; rm -rf $D; mkdir -p $D
 pin() { printf '{"name":"t","model":"m.gguf","prompts":[{"text":"The capital of France is","expect":%s}],"units":%s,"effect":%s,"fraction":0.5}\n' "$1" "$2" "$3" > $D/$4.json; }

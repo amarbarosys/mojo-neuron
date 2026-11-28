@@ -4,7 +4,7 @@
 # gpu-wait log: the image job (21 GB) and an engine-sized exclusive job queued at the same time never ran together.
 set -euo pipefail
 cd "$(dirname "$0")/.."; mkdir -p .work/image
-M=${MOJO:-$HOME/Projects/mojo/mojo-gguf/.venv/bin/mojo}; GG=${GGUF_SRC:-$HOME/Projects/mojo/mojo-gguf/src}; J=${JSON_SRC:-$HOME/Projects/mojo/mojo-json/src}; LG=${LOG_SRC:-$HOME/Projects/mojo/mojo-log/src}
+M=${MOJO:-$HOME/Projects/mojo/mojo-libs/libs/gguf/.venv/bin/mojo}; GG=${GGUF_SRC:-$HOME/Projects/mojo/mojo-libs/libs/gguf/src}; J=${JSON_SRC:-$HOME/Projects/mojo/mojo-libs/libs/json/src}; LG=${LOG_SRC:-$HOME/Projects/mojo/mojo-libs/libs/log/src}
 PY=${PY:-$HOME/Projects/mojo/mojo-baro/.venv/bin/python}; D=$PWD/.work/image; fail() { echo "FAIL image: $1"; exit 1; }
 rm -f .work/nx_image; timeout 400 "$M" build src/nx.mojo -I src -I "$GG" -I "$J" -I "$LG" -o .work/nx_image 2>&1 | grep -E "error" -A4 && fail "build nx" || true
 [ -x .work/nx_image ] || fail "no .work/nx_image"

@@ -1,4 +1,7 @@
-"""Surgery IN.gguf OUT.gguf layer=L neuron=N op=zero|scale|replace|add [k=F] [vec=FILE.f32] (plan A3).
+"""Surgery IN.gguf OUT.gguf layer=L neuron=N op=zero|scale|replace|add|head [k=F] [vec=FILE.f32] [head=H heads=NH] (plan A3).
+
+neuron= takes a comma list for op=zero via=up (all rows zeroed in one copy). op=head zeroes head H's hd input columns of an
+F32 blk.L.attn_output.weight (heads=NH splits its ne0): the head's whole contribution to the residual is exactly 0.
 
 op=zero (default via=up) zeroes the neuron's whole ffn_up row: its own blocks, all-zero bytes dequantize to 0 in every ggml type, so the
 activation silu(gate) * up is exactly 0 with nothing else touched (the engine's gain 0). via=down zeroes the down column instead, but K quants
@@ -35,21 +38,54 @@ def main() raises:
     var inp = a[1]
     var outp = abs_path(a[2])
     var layer = Int(opt(a, "layer", "0"))
-    var n = Int(opt(a, "neuron", "0"))
+    var ns = List[Int]()  # op=zero via=up takes a list: neuron=3,17,40
+    for x in opt(a, "neuron", "0").split(","):
+        ns.append(Int(String(x)))
+    var n = ns[0]
     var op = opt(a, "op", "zero")
     var k = Float32(Float64(opt(a, "k", "1")))
-    if op != "zero" and op != "scale" and op != "replace" and op != "add":
-        raise Error("op must be zero, scale, replace or add")
+    if op != "zero" and op != "scale" and op != "replace" and op != "add" and op != "head":
+        raise Error("op must be zero, scale, replace, add or head")
+    if len(ns) > 1 and (op != "zero" or opt(a, "via", "up") != "up"):
+        raise Error("a neuron list needs op=zero via=up")
     refuse_same_file(inp, outp)
     var g = Gguf(inp)
+    if op == "head":  # zero the input columns of one attention head in attn_output (its whole contribution, exact)
+        var ai = tensor(g, "blk." + String(layer) + ".attn_output.weight")
+        if ai < 0 or g.tensors[ai].ttype != T_F32:
+            raise Error("op=head needs an F32 blk." + String(layer) + ".attn_output.weight")
+        var hh = Int(opt(a, "head", "0"))
+        var qd = g.tensors[ai].dims[0]
+        var nh = Int(opt(a, "heads", "0"))
+        if nh <= 0 or qd % nh != 0 or hh < 0 or hh >= nh:
+            raise Error("op=head needs heads=N (dividing " + String(qd) + ") and 0 <= head < N")
+        var hd = qd // nh
+        var cph: List[String] = ["cp", "--reflink=auto", inp, outp]
+        if run(cph).returncode != 0:
+            raise Error("cp failed: " + outp)
+        var hfd = open_fd(outp, 2)
+        var hz = List[UInt8](length=hd * 4, fill=0)
+        for j in range(g.tensors[ai].dims[1]):
+            var at = Int64(g.data_offset + g.tensors[ai].offset + (j * qd + hh * hd) * 4)
+            if Int(external_call["pwrite", c_ssize_t](hfd, hz.unsafe_ptr(), hd * 4, at)) != hd * 4:
+                raise Error("pwrite failed at row " + String(j))
+        _ = external_call["close", Int32](hfd)
+        var hres = "layer=" + String(layer) + " head=" + String(hh) + " of " + String(nh) + " op=head bytes=" + String(hd * 4 * g.tensors[ai].dims[1])
+        print("surgery:", hres, "->", outp)
+        var hl = Rlog("surgery", hres, inp)
+        var hv = List[Float64]()
+        hv.append(Float64(hd))
+        hl.done(hres, outp, hv, 1.0, 1e12)
+        return
     var ti = tensor(g, "blk." + String(layer) + ".ffn_down.weight")
     if ti < 0:
         raise Error("no blk." + String(layer) + ".ffn_down.weight")
     var t = g.tensors[ti].ttype
     var ffn = g.tensors[ti].dims[0]
     var h = g.tensors[ti].dims[1]
-    if n < 0 or n >= ffn:
-        raise Error("neuron out of range 0.." + String(ffn - 1))
+    for m in ns:
+        if m < 0 or m >= ffn:
+            raise Error("neuron out of range 0.." + String(ffn - 1))
     var vec = List[Float32]()
     if op == "replace" or op == "add":
         var vb = open(opt(a, "vec", ""), "r").read_bytes()
@@ -71,11 +107,12 @@ def main() raises:
             raise Error("cp failed: " + outp)
         var zfd = open_fd(outp, 2)
         var zb = List[UInt8](length=urb, fill=0)
-        var zw = external_call["pwrite", c_ssize_t](zfd, zb.unsafe_ptr(), urb, Int64(g.data_offset + g.tensors[ui].offset + n * urb))
+        for m in ns:
+            var zw = external_call["pwrite", c_ssize_t](zfd, zb.unsafe_ptr(), urb, Int64(g.data_offset + g.tensors[ui].offset + m * urb))
+            if Int(zw) != urb:
+                raise Error("pwrite failed")
         _ = external_call["close", Int32](zfd)
-        if Int(zw) != urb:
-            raise Error("pwrite failed")
-        var zres = "layer=" + String(layer) + " neuron=" + String(n) + " op=zero via=up type=" + String(g.tensors[ui].ttype) + " bytes=" + String(urb)
+        var zres = "layer=" + String(layer) + " neuron=" + opt(a, "neuron", "0") + " op=zero via=up type=" + String(g.tensors[ui].ttype) + " bytes=" + String(urb * len(ns))
         print("surgery:", zres, "->", outp)
         var zl = Rlog("surgery", zres, inp)
         var zv = List[Float64]()

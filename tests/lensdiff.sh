@@ -5,8 +5,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."; mkdir -p .work
 MODE=${1:-b}; MUT=${2:-0}
-M=${MOJO:-$HOME/Projects/mojo/mojo-gguf/.venv/bin/mojo}; GG=${GGUF_SRC:-$HOME/Projects/mojo/mojo-gguf/src}; JS=${JSON_SRC:-$HOME/Projects/mojo/mojo-json/src}; LG=${LOG_SRC:-$HOME/Projects/mojo/mojo-log/src}
-SUB=${SUB:-$HOME/Projects/mojo/mojo-subprocess/src}; B=$HOME/Projects/mojo/mojo-baro
+M=${MOJO:-$HOME/Projects/mojo/mojo-libs/libs/gguf/.venv/bin/mojo}; GG=${GGUF_SRC:-$HOME/Projects/mojo/mojo-libs/libs/gguf/src}; JS=${JSON_SRC:-$HOME/Projects/mojo/mojo-libs/libs/json/src}; LG=${LOG_SRC:-$HOME/Projects/mojo/mojo-libs/libs/log/src}
+SUB=${SUB:-$HOME/Projects/mojo/mojo-libs/libs/subprocess/src}; B=$HOME/Projects/mojo/mojo-baro
 Q=${GGUF:-$HOME/Models/qwythos-9b-claude-mythos-5-1m-mtp-bf16/Qwythos-9B-Claude-Mythos-5-1M-MTP-Q4_0-pure.gguf}
 CAPS=$HOME/Projects/mojo/mojo-neuron/.work/cap
 if [ "$MODE" = a ]; then

@@ -3,7 +3,7 @@
 # the timbre follows the data (other data, other bytes), and the WAV is a valid 24 kHz mono 16-bit file of 0.12 s per token. CPU only.
 set -euo pipefail
 cd "$(dirname "$0")/.."; mkdir -p .work/snd
-M=${MOJO:-$HOME/Projects/mojo/mojo-gguf/.venv/bin/mojo}; GG=${GGUF_SRC:-$HOME/Projects/mojo/mojo-gguf/src}; J=${JSON_SRC:-$HOME/Projects/mojo/mojo-json/src}; LG=${LOG_SRC:-$HOME/Projects/mojo/mojo-log/src}
+M=${MOJO:-$HOME/Projects/mojo/mojo-libs/libs/gguf/.venv/bin/mojo}; GG=${GGUF_SRC:-$HOME/Projects/mojo/mojo-libs/libs/gguf/src}; J=${JSON_SRC:-$HOME/Projects/mojo/mojo-libs/libs/json/src}; LG=${LOG_SRC:-$HOME/Projects/mojo/mojo-libs/libs/log/src}
 PY=${PY:-$HOME/Projects/mojo/mojo-baro/.venv/bin/python}; D=$PWD/.work/snd; fail() { echo "FAIL sound: $1"; exit 1; }
 rm -f .work/nx_sound; timeout 400 "$M" build src/nx.mojo -I src -I "$GG" -I "$J" -I "$LG" -o .work/nx_sound 2>&1 | grep -E "error" -A4 && fail "build nx" || true
 [ -x .work/nx_sound ] || fail "no .work/nx_sound"

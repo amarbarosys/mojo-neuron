@@ -4,12 +4,10 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 BARO=${BARO:-$HOME/Projects/mojo/mojo-baro-lanes/ablate}; B=$HOME/Projects/mojo/mojo-baro
-declare -A PROF=( [q05]="$BARO/.work/abl/q/prof" [llama1b]="$B/.work/auto-llama/profile" [granite]="$BARO/.work/abl/prof" )
-declare -A PACK=( [q05]="$BARO/.work/abl/q/pack" [llama1b]="$B/.work/auto-llama/pack" [granite]="$BARO/.work/abl/pack" )
-declare -A GGUF=( [q05]="$HOME/Models/qwen2.5-0.5b-instruct-import/qwen2.5-0.5b-instruct-bf16.gguf"
-  [llama1b]="$B/.work/auto-llama/llama-3.2-1b-instruct-q4_k_m-q4_K_M.gguf"
-  [granite]="$HOME/Models/granite-4.2-3b-bf16/granite-4.2-3b-BF16-BARO-3c6c25c.gguf" )
-tags=("$@"); [ ${#tags[@]} -eq 0 ] && tags=(q05 llama1b granite)
+declare -A PROF=( [llama1b]="$B/.work/auto-llama/profile" )
+declare -A PACK=( [llama1b]="$B/.work/auto-llama/pack" )
+declare -A GGUF=( [llama1b]="$B/.work/auto-llama/llama-3.2-1b-instruct-q4_k_m-q4_K_M.gguf" )
+tags=("$@"); [ ${#tags[@]} -eq 0 ] && tags=(llama1b)  # q05 and granite arms dropped 2026-11-15 (models deleted)
 for t in "${tags[@]}"; do
   bin=$BARO/.work/steer/spark-$t
   if [ ! -x "$bin" ]; then

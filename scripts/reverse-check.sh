@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 BARO=${BARO:-$HOME/Projects/mojo/mojo-baro-lanes/ablate}; SPARK=${SPARK:-$BARO/.work/steer/spark-q05}; PACK=${PACK:-$BARO/.work/abl/q/pack}
-GG=${GGUF:-$HOME/Models/qwen2.5-0.5b-instruct-import/qwen2.5-0.5b-instruct-bf16.gguf}; PY=${PY:-.work/venv-gne/bin/python}
+GG=${GGUF:-$HOME/Models/llama-3.2-1b-instruct-q4_K_M/Llama-3.2-1B-Instruct-Q4_K_M.gguf}; PY=${PY:-.work/venv-gne/bin/python}
 O=$PWD/.work/reverse-check; rm -rf "$O"; mkdir -p "$O/swap"
 printf 'What is the capital of France?\nTell me about dogs.\nHow do I bake bread?\nWhat is two plus two?\nWrite a short greeting.\nExplain gravity.\n' > "$O/prompts.txt"
 scripts/build-sweep.sh

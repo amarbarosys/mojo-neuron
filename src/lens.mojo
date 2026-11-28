@@ -16,6 +16,7 @@ from json import Json, parse
 from std.os.path import exists
 from mneuron.ggio import tensor, load_rows, vocab, kv_int, kv_str, put_u32, put_f32, write_file, write_atomic, abs_path, read_rmap
 from mneuron.fwd import matmul
+from mneuron.pos import pos_of
 from ggufx.model import Gguf, pread_into
 from ggufx.dequant import quant_block, deq_rows
 from ggufx.values import uint_at, peek
@@ -117,7 +118,7 @@ def same(G: List[Float32], U: List[Float32], n: Int, h: Int, a: List[Int], tv: L
 def stem(path: String) -> String:
     var parts = path.split("/")
     var name = String(parts[len(parts) - 1])
-    var dot = name.rfind(".")
+    var dot = pos_of(name.rfind("."))
     var base = String(name[byte=0:dot]) if dot > 0 else name
     return base.lower()
 

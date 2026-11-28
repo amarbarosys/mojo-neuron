@@ -10,12 +10,12 @@ BARO=${BARO:-$HOME/Projects/mojo/mojo-baro-lanes/ablate}; TAG=${TAG:-qwythos9}
 ENGINE=${ENGINE:-$BARO/.work/steer/engine-9b}; PACK=${PACK:-$HOME/Projects/mojo/mojo-baro/.work/e11b-qwythos-pack}
 GG=${GGUF:-$HOME/Models/qwythos-9b-claude-mythos-5-1m-mtp-bf16/Qwythos-9B-Claude-Mythos-5-1M-MTP-Q4_0-pure.gguf}
 LAYERS=${LAYERS:-32}; H=${H:-4096}
-PY=${PY:-.work/venv-gne/bin/python}; M=${MOJO:-$HOME/Projects/mojo/mojo-gguf/.venv/bin/mojo}
+PY=${PY:-.work/venv-gne/bin/python}; M=${MOJO:-$HOME/Projects/mojo/mojo-libs/libs/gguf/.venv/bin/mojo}
 S=$PWD/.work/steer/$TAG; mkdir -p "$S/cal"
 if [ -z "${REC:-}" ]; then for r in ${RECS:-"8:100:30,20:50:120" "24:100:150"}; do REC=$r "$0"; done; echo "PASS engine-steer-check $TAG"; exit 0; fi
 fail() { echo "FAIL $1: $2"; exit 1; }
 [ -x "$ENGINE" ] || fail setup "no engine $ENGINE"
-[ -x .work/cvec ] || timeout 300 "$M" build src/cvec.mojo -I src -I "${GGUF_SRC:-$HOME/Projects/mojo/mojo-gguf/src}" -o .work/cvec >/dev/null 2>&1 || fail build cvec
+[ -x .work/cvec ] || timeout 300 "$M" build src/cvec.mojo -I src -I "${GGUF_SRC:-$HOME/Projects/mojo/mojo-libs/libs/gguf/src}" -o .work/cvec >/dev/null 2>&1 || fail build cvec
 TOK=~/Models/llama.cpp/build/bin/llama-tokenize
 ids_of() { [ -f "$2" ] || $TOK -m "$GG" --ids -p "$1" 2>/dev/null | tail -1 | tr -d '[],' > "$2"; }
 ids_of "What is the capital of France?" "$S/prompt.ids"

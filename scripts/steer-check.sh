@@ -9,8 +9,8 @@ BARO=${BARO:-$HOME/Projects/mojo/mojo-baro-lanes/ablate}
 TAG=${TAG:-q05}   # model tag: spark binary .work/steer/spark-$TAG in the baro worktree, work files in .work/steer/$TAG
 PROF=${PROF:-$BARO/.work/abl/q/prof}   # profile dir of the pack's model (H, N_LAYERS)
 SPARK=${SPARK:-$BARO/.work/steer/spark-$TAG}; PACK=${PACK:-$BARO/.work/abl/q/pack}
-GG=${GGUF:-$HOME/Models/qwen2.5-0.5b-instruct-import/qwen2.5-0.5b-instruct-bf16.gguf}
-PY=${PY:-.work/venv-gne/bin/python}; M=${MOJO:-$HOME/Projects/mojo/mojo-gguf/.venv/bin/mojo}
+GG=${GGUF:-$HOME/Models/llama-3.2-1b-instruct-q4_K_M/Llama-3.2-1B-Instruct-Q4_K_M.gguf}
+PY=${PY:-.work/venv-gne/bin/python}; M=${MOJO:-$HOME/Projects/mojo/mojo-libs/libs/gguf/.venv/bin/mojo}
 NL=$(sed -n 's/^comptime N_LAYERS = \([0-9]*\).*/\1/p' "$PROF/profile.mojo"); H=$(sed -n 's/^comptime H = \([0-9]*\).*/\1/p' "$PROF/profile.mojo")
 S=$PWD/.work/steer/$TAG; mkdir -p "$S"
 IDS=${IDS:-$S/prompt.ids}
@@ -21,7 +21,7 @@ spark() { local out=$1; shift   # spark OUT.f32 GEN [env...]
      BARO_PREFILL_ROWS=${PF:-0} BARO_DUMP_LOGITS="$out" "${@:2}" "$SPARK" 2>&1) | grep -E "^generated|tok/s_gen|rror|Unhandled" || true; }
 [ -x "$SPARK" ] || fail setup "no spark binary $SPARK"
 cap() { systemd-run --user --scope -q -p MemoryMax=6G -p MemorySwapMax=0 -- timeout 300 "$@"; }
-cap "$M" build src/cvec.mojo -I src -I "${GGUF_SRC:-$HOME/Projects/mojo/mojo-gguf/src}" -o .work/cvec >/dev/null 2>&1 || fail build cvec
+cap "$M" build src/cvec.mojo -I src -I "${GGUF_SRC:-$HOME/Projects/mojo/mojo-libs/libs/gguf/src}" -o .work/cvec >/dev/null 2>&1 || fail build cvec
 # rho from the model's own residuals
 rm -f "$S/layers.bin"; spark "$S/x.bin" 1 BARO_DUMP_LAYERS="$S/layers.bin" >/dev/null
 $PY tools/rho.py $H "$S/rho.f32" "$S/layers.bin" >/dev/null

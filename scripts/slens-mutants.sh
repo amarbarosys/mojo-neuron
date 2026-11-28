@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 TAG=${TAG:-q05}; LAYER=${LAYER:-12}; O=$PWD/.work/slens-check-$TAG
 S=$PWD/.work/steer/$TAG; PY=${PY:-.work/venv-gne/bin/python}
-GG=${GGUF:-$HOME/Models/qwen2.5-0.5b-instruct-import/qwen2.5-0.5b-instruct-bf16.gguf}
+GG=${GGUF:-$HOME/Models/llama-3.2-1b-instruct-q4_K_M/Llama-3.2-1B-Instruct-Q4_K_M.gguf}
 [ -f "$O/$LAYER.steer.bin" ] || { echo "FAIL setup: run slens-check.sh first"; exit 1; }
 $PY - "$O/$LAYER.steer.bin" "$O" <<'PYEOF'
 import sys, struct, numpy as np

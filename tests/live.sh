@@ -5,8 +5,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."; mkdir -p .work
 E=${ENGINE:-$HOME/Projects/mojo/mojo-neuron}; BARO=${BARO:-$HOME/Projects/mojo/mojo-baro}
-GG=${GGUF:-$HOME/Models/qwen2.5-0.5b-instruct-import/qwen2.5-0.5b-instruct-bf16.gguf}
-Q=${QWEN:-$HOME/Models/qwen2.5-0.5b-instruct-import/qwen2.5-0.5b-instruct-q4_K_M.gguf}; MOD=qwen2.5-0.5b-instruct-q4_k_m
+GG=${GGUF:-$HOME/Models/llama-3.2-1b-instruct-q4_K_M/Llama-3.2-1B-Instruct-Q4_K_M.gguf}
+Q=${QWEN:-$HOME/Models/llama-3.2-1b-instruct-q4_K_M/Llama-3.2-1B-Instruct-Q4_K_M.gguf}; MOD=llama-3.2-1b-instruct-q4_k_m
 for f in "$E/.work/sweep" "$BARO/.work/steer/spark-q05" "$E/.work/steer/q05/rho.f32" "$GG"; do [ -e "$f" ] || { echo "FAIL live: $f missing (build it in mojo-neuron / mojo-baro first)"; exit 1; }; done
 export MNEURON_DIR=$PWD/.work/neurons-live; rm -rf "$MNEURON_DIR" .work/live-direct
 export MNEURON_LEDGER=${LEDGER:-$HOME/Projects/mojo/mojo-neuron/.work/gpu-ledger.md}

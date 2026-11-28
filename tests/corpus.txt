@@ -82,12 +82,12 @@ Rows measured 2026-11-09 with `scripts/lens-matrix.sh` (seconds = golden + bin f
 
 | model | arch | lens layer | lens golden | lens.bin | seconds | fires (CPU forward) |
 |---|---|---|---|---|---|---|
-| qwen2.5-0.5b-instruct q4_K_M | qwen2 | 12 | PASS | PASS | 11 | PASS (bf16 file vs llama.cpp) |
-| vibethinker-1.5b q4_K_M | qwen2 | 14 | PASS | PASS | 26 | UNVERIFIED (same code path as qwen2) |
+| qwen2.5-0.5b-instruct q4_K_M (model deleted 2026-11-15) | qwen2 | 12 | PASS | PASS | 11 | PASS (bf16 file vs llama.cpp) |
+| vibethinker-1.5b q4_K_M (model deleted 2026-11-15) | qwen2 | 14 | PASS | PASS | 26 | UNVERIFIED (same code path as qwen2) |
 | llama-3.2-1b-instruct q4_K_M | llama | 8 | PASS | PASS | 30 | PASS |
-| minicpm5-2b q4_K_M | llama | 20 | PASS | PASS | 26 | UNVERIFIED (minicpm scales not modelled) |
-| granite-4.2-3b bf16 | granite | 20 | PASS | PASS | 36 | PASS |
-| spark-x2.5-4b q4_K_M | spark2_5 | 18 | PASS | PASS | 67 | UNSUPPORTED(arch spark2_5 has no CPU forward yet) |
+| minicpm5-2b q4_K_M (model deleted 2026-11-15) | llama | 20 | PASS | PASS | 26 | UNVERIFIED (minicpm scales not modelled) |
+| granite-4.2-3b bf16 (model deleted 2026-11-15) | granite | 20 | PASS | PASS | 36 | PASS |
+| spark-x2.5-4b q4_K_M (model deleted 2026-11-15) | spark2_5 | 18 | PASS | PASS | 67 | UNSUPPORTED(arch spark2_5 has no CPU forward yet) |
 | ornith-1.5-9b q4_K_M | qwen35 | 16 | PASS | PASS | 193 | UNSUPPORTED(hybrid linear attention, no CPU forward) |
 | qwen3.8-27b obliterated q4_K_M | qwen35 | 32 | skipped (27B check needs 5 GB of W_U in RAM) | PASS | 175 | UNSUPPORTED(hybrid linear attention) |
 | lily-cybersecurity-7b IQ1_S | llama | 16 | skipped | PASS | 15 | UNVERIFIED |

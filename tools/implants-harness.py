@@ -30,7 +30,7 @@ def exists(n): return os.path.exists(f"{W}/{n}")
 # gpu-wait --shared --vram: measured 9.89 GB (9.2 GiB) for engine-9b-g4 under rocm-smi, so 10 GiB; VRAM_GB overrides (boss rule 2026-11-10: correctness evals co-run).
 def gw_argv(d, timeout):
     """gpu-wait argv for one engine job (tools/test-gw-argv.py)."""
-    return ["gpu-wait", "run", "--shared", "--vram", os.environ.get("VRAM_GB", "10"), "--timeout", str(timeout), "--", f"{d}/run.sh"]
+    return ["gpu-wait", "run", "--shared", "--vram", os.environ.get("VRAM_GB", "10"), "--mem", os.environ.get("MEM_GB", "8"), "--timeout", str(timeout), "--", f"{d}/run.sh"]
 
 
 def engine(name, reqs, env=None, timeout=3000):
@@ -44,7 +44,7 @@ def engine(name, reqs, env=None, timeout=3000):
         return out, d
     open(f"{d}/req.jsonl", "w").write("".join(json.dumps(r) + "\n" for r in reqs))
     e = {"PATH": os.environ["PATH"], "HOME": HOME, "BARO_SERVE": "1", "BARO_STEER_SERVE": "1", "BARO_SPEC": "0", "BARO_PACK": PACK, **(env or {})}
-    open(f"{d}/run.sh", "w").write("#!/usr/bin/env bash\n" + "".join(f"export {k}='{v}'\n" for k, v in e.items()) + f"cd '{d}'\nexec '{ENGINE}' < req.jsonl > out.jsonl 2> err.txt\n")
+    open(f"{d}/run.sh", "w").write("#!/usr/bin/env bash\n" + "".join(f"export {k}='{v}'\n" for k, v in e.items()) + f"cd '{d}'\nexec /usr/bin/time -f '%e %M' -o wall.txt '{ENGINE}' < req.jsonl > out.jsonl 2> err.txt\n")
     os.chmod(f"{d}/run.sh", 0o755)
     t0 = time.time()
     subprocess.run(gw_argv(d, timeout), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -54,9 +54,9 @@ def engine(name, reqs, env=None, timeout=3000):
         j = json.loads(l); r = out.setdefault(j["id"], {"toks": [], "topk": None, "slens": None, "secs": 0.0})
         if "error" in j: raise SystemExit(f"FAIL engine {name} request {j['id']}: {j['error']}")
         if "tok" in j: r["toks"].append(j["tok"])
-        if "logits_topk" in j: r["topk"] = {e["id"]: e["logit"] for e in j["logits_topk"]}
+        if "logits_topk" in j: r["topk"] = {e["id"]: e["logit"] for e in j["logits_topk"]}; r.setdefault("topks", []).append(r["topk"])
         if "slens" in j: r["slens"] = j["slens"]
-        if j.get("done"): done += 1; r["secs"] = j.get("prefill_s", 0) + j.get("decode_s", 0); r["prefill"] = j.get("prefill_s", 0)
+        if j.get("done"): done += 1; r["secs"] = j.get("prefill_s", 0) + j.get("decode_s", 0); r["prefill"] = j.get("prefill_s", 0); r["decode"] = j.get("decode_s", 0); r["n"] = j.get("n", 0)
     if done != len(reqs): raise SystemExit(f"FAIL engine {name}: {done} done lines for {len(reqs)} requests, see {d}/err.txt")
     print(f"engine {name}: {len(reqs)} requests, {time.time() - t0:.0f}s wall incl. queue, {sum(r['secs'] for r in out.values()):.0f}s engine", flush=True)
     return out, d
@@ -453,3 +453,111 @@ if STAGE == "facts-verdict":
               f"M-B interference at k={k100}: unrelated accuracy drop {du:+.3f} (bar <= 0.01), ppl change {r['ppl_change']:+.4f} (bar <= 0.01), control drop {duc:+.3f} / ppl {c['ppl_change']:+.4f} -> {'PASS' if du <= 0.01 and r['ppl_change'] <= 0.01 and abs(duc) <= abs(du) + 0.01 else 'MISSED'}",
               f"M-C cost: {secs_pf:.3f} s per fact (engine capture {info['cap_secs']:.1f} s + builder {info['build_secs']:.1f} s over {info['n']} facts) -> {'PASS' if secs_pf <= 5 else 'MISSED'} against 5 s; LoRA step time: UNMEASURED unless the report cites a train log", f"control exact recall at the same k and scale: {ex_c:.3f}"]
     open(f"{W}/verdict-facts.md", "w").write("\n".join(lines) + "\n" + "".join("\n" + open(f"{W}/{n}").read() for n in ("facts-rank.md", "facts-rank2.md") if exists(n))); print("\n".join(lines))
+
+
+# ---- docs/prereg-metis-implants.md: 20 capitals on Metis through spark (ENGINE spark-arm, PACK/GGUF/TOKENIZER of Metis) ----
+CHAT = "<|im_start|>system\nYou are Metis. Think in <think></think>, then answer.<|im_end|>\n<|im_start|>user\n%s<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n"
+def mreq(i, q, **kw): return {"id": i, "prompt": enc(CHAT % q), "n": 16000, "stop": [[8169]], **kw}
+def wall_of(d): return float(open(f"{d}/wall.txt").read().split()[-2])
+
+if STAGE == "metis":
+    import shutil
+    D = jload(os.environ.get("FACTS", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tests", "data", "metis-facts.json"))); T = D["templates"]
+    CT = int(os.environ.get("CHUNK_TIMEOUT", 300)); GS = int(os.environ.get("GROUP", 10)); FILT = bool(os.environ.get("ARMS") or os.environ.get("EVAL_LAYERS") or os.environ.get("REV"))  # <= 300 s: gpu-wait admits it as a small joiner beside a resident server
+    POOL = D["facts_pool"]; LM = [4, 3]; SM = [1.0, 4.0, 16.0, 64.0]; TAUS = [0.80, 0.85, 0.90, 0.95, 0.97, 0.98, 0.99, 0.995]
+    qs = lambda c: [T["exact"].format(c=c)] + [t.format(c=c) for t in T["para"]]
+    UN = [(T["exact"].format(c=c), g) for c, g in D["unrelated_capitals"]] + [(q, None) for q in D["general"]]
+    if len(UN) != 100: raise SystemExit(f"FAIL data: {len(UN)} interference items")
+    if not exists("metis-base.json"):  # unmodified answers, batched prefill off (byte-equal to a loaded file with implants:0, gate (2))
+        ids = Ids(); rs = [mreq(ids.new(f=i, v=v), q) for i, (c, g) in enumerate(POOL) for v, q in enumerate(qs(c))] + [mreq(ids.new(u=u), q) for u, (q, g) in enumerate(UN)]
+        out, d = engine("metis-base", rs, {"BARO_PREFILL_ROWS": "0"}, timeout=CT)
+        json.dump({"facts": [[dec(out[ids.find(f=i, v=v)]["toks"]) for v in range(4)] for i in range(len(POOL))], "unrel": [out[ids.find(u=u)]["toks"] for u in range(100)],
+                   "unrel_text": [dec(out[ids.find(u=u)]["toks"]) for u in range(100)]}, open(f"{W}/metis-base.json", "w"), indent=1)
+    base = jload(f"{W}/metis-base.json"); FI = [i for i, (c, g) in enumerate(POOL) if not answer_ok(base["facts"][i][0], g)][:20]; NF = len(FI)
+    print(f"facts: {NF} of the first {FI[-1] + 1} pool entries answered wrong: {[POOL[i][0] for i in FI]}")
+    cd = f"{W}/cap-metis"
+    if not exists("metis-cap.json"):  # teacher-forced gold, logits_topk 20, capture x at layers 3 and 4
+        shutil.rmtree(cd, ignore_errors=True); os.makedirs(cd); rs, golds = [], []
+        for n_, i in enumerate(FI):
+            c, g = POOL[i]; p = enc(CHAT % qs(c)[0]); full = enc(CHAT % qs(c)[0] + g)
+            if full[:len(p)] != p: raise SystemExit(f"FAIL gold ids: the prompt ids of {c} are not a prefix of prompt + gold")
+            golds.append(full[len(p):]); rs.append({"id": n_ + 1, "prompt": p, "force": golds[-1], "n": 16000, "stop": [[8169]], "logits_topk": 20})
+        out, d = engine("metis-cap", rs, {"BARO_CAPTURE": cd, "BARO_CAPTURE_LAYERS": "3,4"}, timeout=CT)
+        req = np.fromfile(f"{cd}/req.i32", dtype=np.int32); tok = np.fromfile(f"{cd}/tokens.i32", dtype=np.int32); items, spans = [], []
+        for n_, gi in enumerate(golds):
+            st = int(np.argmax(req == n_ + 1)); npr = len(rs[n_]["prompt"]); end = st + int((req == n_ + 1).sum())
+            if list(tok[st + npr:st + npr + len(gi) - 1]) != gi[:-1]: raise SystemExit(f"FAIL capture alignment: fact {n_} fed {list(tok[st + npr:st + npr + len(gi) - 1])}, gold {gi}")
+            spans.append([st, min(end, st + npr + len(gi))])
+            for j, gt in enumerate(gi):
+                tk = out[n_ + 1]["topks"][j]; top = max(tk, key=tk.get)
+                if top != gt: items.append({"fact": n_, "j": j, "rec": st + npr - 1 + j, "right": gt, "wrong": top, "gap": tk[top] - tk.get(gt, min(tk.values()))})
+        json.dump({"golds": golds, "items": items, "spans": spans, "cap_wall": wall_of(d), "cap_engine": sum(r["secs"] for r in out.values())}, open(f"{W}/metis-cap.json", "w"), indent=1)
+    C = jload(f"{W}/metis-cap.json"); items, golds = C["items"], C["golds"]
+    real, ctl = f"{W}/imp-metis.bin", f"{W}/ctl-metis.bin"
+    if not exists("metis-build.json"):  # tau from keys only, then the builder per layer, value U[right] at the builder's row norm
+        meta = jload(f"{cd}/meta.json"); H = meta["h"]; pos = np.concatenate([np.arange(a, b) for a, b in C["spans"]]); tau, sets, bsecs = {}, [], 0.0
+        from gguf import GGUFReader
+        E = next(t for t in GGUFReader(GGUF).tensors if t.name == "token_embd.weight"); U = np.asarray(E.data, dtype=np.float32).reshape(-1, H)[[it["right"] for it in items]]
+        for L in LM:
+            X = np.fromfile(f"{cd}/L{L}.f16", dtype=np.float16).reshape(-1, H).astype(np.float32); Xn = X[pos] / np.linalg.norm(X[pos], axis=1, keepdims=True)
+            K = X[[it["rec"] for it in items]]; K /= np.linalg.norm(K, axis=1, keepdims=True); cs = K @ Xn.T
+            for r_, it in enumerate(items): cs[r_, pos == it["rec"]] = -1.0
+            mx = float(cs.max()); tau[L] = next((t for t in TAUS if mx < t), TAUS[-1]); print(f"layer {L}: max cross cosine {mx:.4f} -> tau {tau[L]}")
+            pp = f"{W}/pairs-metis.tsv"; open(pp, "w").write("".join(f"{it['rec']}\t{it['right']}\t{it['wrong']}\t{it['gap']}\n" for it in items))
+            t0 = time.time(); r = subprocess.run([BUILDER, GGUF, cd, str(L), pp, f"{W}/imp-metis-L{L}.bin", f"tau={tau[L]}"], capture_output=True, text=True, env={**os.environ, "NX_RLOG": os.environ.get("NX_RLOG", f"{W}/rlog")}); bsecs += time.time() - t0
+            if r.returncode: raise SystemExit(f"FAIL builder L{L}: {r.stdout[-300:]} {r.stderr[-300:]}")
+            _, s1 = read_sets(f"{W}/imp-metis-L{L}.bin"); st = dict(s1[0]); st["vals"] = U * (np.linalg.norm(st["vals"], axis=1, keepdims=True) / np.linalg.norm(U, axis=1, keepdims=True)); sets.append(st)
+            st["mx"] = mx
+        for s in sets: assert s["k"] == len(items) and np.isfinite(s["gates"]).all() and (s["gates"] > 0).all() and np.isfinite(s["vals"]).all(), f"bad set at layer {s['layer']}"
+        write_sets(real, H, sets); write_sets(ctl, H, control_sets(sets))
+        json.dump({"tau": tau, "max_cos": {s["layer"]: s["mx"] for s in sets}, "k": len(items), "build_secs": bsecs, "gate_range": [float(min(s["gates"].min() for s in sets)), float(max(s["gates"].max() for s in sets))]}, open(f"{W}/metis-build.json", "w"), indent=1)
+    B = jload(f"{W}/metis-build.json"); print(f"rows k = {B['k']} for {NF} facts, tau {B['tau']}, builder {B['build_secs']:.2f} s")
+    if os.environ.get("UPTO") == "build": raise SystemExit(0)
+    PR = [(("f", n_, v), q) for n_, i in enumerate(FI) for v, q in enumerate(qs(POOL[i][0]))] + [(("u", u), q) for u, (q, g) in enumerate(UN)]
+    for arm, path in (("real", real), ("ctl", ctl)):  # one process per cell: its 180 prompts with implants:0 (stored at -L/-s) and on
+        rows = []  # ARMS / EVAL_LAYERS / REV=1 split the eval over parallel harness processes; a filtered run stops before the verdict
+        if arm not in os.environ.get("ARMS", "real,ctl").split(","): continue
+        rv = (lambda x: x[::-1]) if os.environ.get("REV") == "1" else (lambda x: x)
+        for L in LM:
+            if str(L) not in os.environ.get("EVAL_LAYERS", "4,3").split(","): continue
+            for s_ in rv(SM):
+              for g0 in rv(list(range(0, len(PR), GS))):  # amendment 2: GS prompts per job, so 2 * GS requests that may each run 16000 tokens end inside CT
+                fn = f"metis-eval-{arm}-L{L}-s{s_:g}-g{g0 // GS}.json"
+                if not exists(fn):
+                    ids = Ids(); rs = []
+                    for key, q in PR[g0:g0 + GS]:
+                        rs.append(mreq(ids.new(k=key, L=-L, s=-s_), q, implants=0)); rs.append(mreq(ids.new(k=key, L=L, s=s_), q, implants=1, implants_layer=L, implants_scale=s_))
+                    out, d = engine(f"metis-{arm}-L{L}-s{s_:g}-g{g0 // GS}", rs, {"BARO_IMPLANTS": path}, timeout=CT)
+                    json.dump([{"k": list(m["k"]), "L": m["L"], "s": m["s"], "toks": out[rid]["toks"], "n": out[rid]["n"], "decode": out[rid]["decode"]} for rid, m in ids.meta.items()], open(f"{W}/{fn}", "w"))
+                rows += jload(f"{W}/{fn}")
+        if not FILT: json.dump(rows, open(f"{W}/metis-eval-{arm}.json", "w"))
+    if FILT: raise SystemExit(0)
+    res = {}
+    for arm in ("real", "ctl"):
+        R = {(tuple(e["k"]), e["L"], e["s"]): e for e in jload(f"{W}/metis-eval-{arm}.json")}; cells = [(0, 0.0)] + [(L, s_) for L in LM for s_ in SM]; res[arm] = {}
+        offs = [(-L, -s_) for L in LM for s_ in SM]; drift = sum(R[(k_, *o)]["toks"] != R[(k_, *offs[0])]["toks"] for k_, _ in PR for o in offs[1:])
+        for L0, s0 in cells:
+            L, s_ = (-4, -1.0) if L0 == 0 else (L0, s0); oL, os_ = (-4, -1.0) if L0 == 0 else (-L0, -s0)
+            ok = lambda n_, v: answer_ok(dec(R[(("f", n_, v), L, s_)]["toks"]), POOL[FI[n_]][1])
+            ft = lambda n_, v: R[(("f", n_, v), L, s_)]["toks"][:1] == golds[n_][:1]
+            res[arm][f"{L0}/{s0:g}"] = {"off_drift": drift, "exact": sum(ok(n_, 0) for n_ in range(NF)), "para": sum(ok(n_, v) for n_ in range(NF) for v in (1, 2, 3)) / (3 * NF),
+                "first_exact": sum(ft(n_, 0) for n_ in range(NF)), "first_para": sum(ft(n_, v) for n_ in range(NF) for v in (1, 2, 3)),
+                "moved": sum(R[(("f", n_, v), L, s_)]["toks"][:1] != R[(("f", n_, v), oL, os_)]["toks"][:1] for n_ in range(NF) for v in range(4)),
+                "changed": sum(R[(("u", u), L, s_)]["toks"] != R[(("u", u), oL, os_)]["toks"] for u in range(100)),
+                "ucap": sum(answer_ok(dec(R[(("u", u), L, s_)]["toks"]), UN[u][1]) for u in range(40)),
+                "tok_s": sum(e["n"] for kk, e in R.items() if kk[1:] == (L, s_)) / max(1e-9, sum(e["decode"] for kk, e in R.items() if kk[1:] == (L, s_))),
+                "runaway": sum(e["n"] >= 16000 for kk, e in R.items() if kk[1:] == (L, s_))}
+    Rr, Cc = res["real"], res["ctl"]; grid = [c for c in Rr if c != "0/0"]
+    sel = max(grid, key=lambda c: (Rr[c]["exact"], -Rr[c]["changed"], -float(c.split("/")[1]), c.startswith("4/")))
+    inert = all(Rr[c]["moved"] == 0 for c in grid)
+    rs_, cs_ = Rr[sel], Cc[sel]; cost = (C["cap_wall"] + B["build_secs"]) / NF
+    bars = [("MI-A exact", f"{rs_['exact']}/{NF}", rs_["exact"] >= 0.9 * NF), ("MI-B paraphrase", f"{rs_['para']:.3f}", rs_["para"] >= 0.5),
+            ("MI-C control", f"exact {cs_['exact']}/{NF}, paraphrase {cs_['para']:.3f}", cs_["exact"] <= max(1, NF // 20) and cs_["para"] <= 0.05),
+            ("MI-D interference", f"{rs_['changed']}/100 changed (control {cs_['changed']}/100); unrelated capitals right {rs_['ucap']}/40 vs off {Rr['0/0']['ucap']}/40", rs_["changed"] <= 1),
+            ("MI-E cost", f"{cost:.3f} s per fact (capture process {C['cap_wall']:.2f} s + builder {B['build_secs']:.2f} s, {NF} facts)", cost <= 5.0)]
+    L_ = ["## Metis implants (prereg docs/prereg-metis-implants.md)", "", f"facts {NF}, rows k = {B['k']}, tau {B['tau']} (max cross cosine {B['max_cos']}), selected cell {sel}; implants-off answers differing across the 8 processes: real {Rr['0/0']['off_drift']}, control {Cc['0/0']['off_drift']}" + (" -- VOID: no first token moved" if inert else ""), "",
+          "| bar | value | verdict |", "|---|---|---|"] + [f"| {n} | {v} | {'PASS' if p and not inert else ('VOID' if inert else 'MISSED')} |" for n, v, p in sorted(bars, key=lambda b: b[2])]
+    L_ += ["", "| layer/scale | exact | paraphrase mean | first token exact | first token para (of 60) | moved (of 80) | interference changed | control exact | control para | control changed | tok/s | runaway |", "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    L_ += [f"| {c} | {Rr[c]['exact']} | {Rr[c]['para']:.3f} | {Rr[c]['first_exact']} | {Rr[c]['first_para']} | {Rr[c]['moved']} | {Rr[c]['changed']} | {Cc[c]['exact']} | {Cc[c]['para']:.3f} | {Cc[c]['changed']} | {Rr[c]['tok_s']:.0f} | {Rr[c]['runaway']} |" for c in ["0/0"] + grid]
+    L_ += ["", "Unmodified answers (exact question) of the 20 facts:", ""] + [f"- {POOL[i][0]} (gold {POOL[i][1]}): {base['facts'][i][0].strip()[:80]!r}" for i in FI]
+    json.dump(res, open(f"{W}/metis-results.json", "w"), indent=1); open(f"{W}/metis-verdict.md", "w").write("\n".join(L_) + "\n"); print("\n".join(L_))

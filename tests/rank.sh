@@ -2,7 +2,7 @@
 # Gate: rank vs the hand-built rollout golden, plus two mutants (no base row, no controls) that must change the answer.
 set -euo pipefail
 cd "$(dirname "$0")/.."; mkdir -p .work
-M=${MOJO:-$HOME/Projects/mojo/mojo-gguf/.venv/bin/mojo}; J=${JSON_SRC:-$HOME/Projects/mojo/mojo-json/src}
+M=${MOJO:-$HOME/Projects/mojo/mojo-libs/libs/gguf/.venv/bin/mojo}; J=${JSON_SRC:-$HOME/Projects/mojo/mojo-libs/libs/json/src}
 "$M" build src/rank.mojo -I src -I "$J" -o .work/rank || { echo "FAIL build: rank"; exit 1; }
 G=tests/rank_golden.jsonl
 out=$(.work/rank "$G")

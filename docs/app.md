@@ -16,10 +16,10 @@ Script mode for checks: `MNEURON_SCRIPT=file .work/app` with lines `frame`, `wai
 at exit it prints one `STATE ...` line. `tests/app.sh` is the gate, `tests/app_script.txt` the script. Needs a display and the GPU
 (imkit composes the UI on the GPU; not a compute job).
 
-## imkit v0.8.0 (C0)
+## imkit afbbd3c (amarbaro port)
 
-Built against mojo-imkit sources equal to tag v0.8.0 (`scripts/build-app.sh` diffs `src/` against the tag). The UI takes the theme from
-`MNEURON_THEME=glass|neon|flat` (default glass). Token text is UTF-8: the font falls back to `IMKIT_FALLBACK` (default Noto Sans CJK)
+Built against mojo-imkit sources equal to commit afbbd3c (`scripts/build-app.sh` diffs `src/` against it; the v0.8.1 tag predates the amarbaro themes). The UI takes the theme from
+`MNEURON_THEME=amarbaro|amarbaro-light|glass|neon|flat` (default amarbaro). Palette roles read `ui.theme`, not glass constants. Token text is UTF-8: the font falls back to `IMKIT_FALLBACK` (default Noto Sans CJK)
 for codepoints Roboto lacks; `clip` cuts by codepoint and never inside a character (`MNEURON_CLIPTEST=1 .work/app` prints the proof line, checked
 by `tests/app.sh`). The fires view plots the activations per token (`Ui.plot`) under the token chips.
 

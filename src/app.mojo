@@ -12,7 +12,7 @@ from json import Json, parse
 from imkit.font import Font
 from imkit.layer import Layer
 from imkit.draw import UH, UW
-from imkit.theme import ACCENT, GOOD, BAD, TEXT, MUTED, SURFACE, HOVER, flat, glass, neon
+from imkit.theme import flat, glass, neon, amarbaro, amarbaro_light
 from imkit.ui import Ui, rgba
 from imkit.audio import Audio
 from imkit.window import EV_BUTTON_DOWN, EV_BUTTON_UP, EV_KEY_DOWN, EV_KEY_UP, EV_MOTION, EV_TEXT, EV_WHEEL, Input, Window
@@ -33,8 +33,6 @@ comptime SCAN_WIN = 60
 comptime BUCKETS = 40
 comptime FW = Float32(UW)
 comptime FH = Float32(UH)
-comptime GREEN = GOOD  # theme roles meet WCAG contrast on the glass panels
-comptime RED = BAD
 
 
 def asc(s: String) -> String:
@@ -123,12 +121,12 @@ struct App(Movable):
     var dscore: Dict[String, Float64]  # token -> sum of dose * lens score over the units
 
     def __init__(out self) raises:
-        self.win = Window("mojo-neuron", UW, UH, UW, UH)
+        self.win = Window("mojo-neuron", UW, UH, UW, UH, app_id="mojo-neuron")
         self.ui = Ui(Font(getenv("IMKIT_FONT", "/usr/share/fonts/TTF/Roboto-Medium.ttf"), [13, 16, 22], getenv("IMKIT_FALLBACK", "/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc")))
-        var th = getenv("MNEURON_THEME", "glass")
-        self.ui.set_theme(neon() if th == "neon" else (flat() if th == "flat" else glass()))
+        var th = getenv("MNEURON_THEME", "amarbaro")
+        self.ui.set_theme(neon() if th == "neon" else (flat() if th == "flat" else (glass() if th == "glass" else (amarbaro_light() if th == "amarbaro-light" else amarbaro()))))
         self.layer = Layer(DeviceContext(), self.ui)
-        self.frame = List[UInt32](length=UW * UH, fill=0xFF16120F)
+        self.frame = List[UInt32](length=UW * UH, fill=rgba(15, 20, 29, 255))
         self.running = True
         self.scripted_down = 0
         self.view = V_MAP
@@ -339,8 +337,8 @@ struct App(Movable):
         return s^
 
     def header(mut self):
-        self.ui.rect(0, 0, FW, 48, 0, rgba(17, 19, 26, 230))
-        _ = self.ui.text(16, 12, "mojo-neuron", 1, TEXT)
+        self.ui.rect(0, 0, FW, 48, 0, self.ui.theme.panel)
+        _ = self.ui.text(16, 12, "mojo-neuron", 1, self.ui.theme.text)
         self.ui.x = 170
         self.ui.y = 9
         if self.ui.button(1, "map", 70, 30, self.view == V_MAP):
@@ -369,7 +367,7 @@ struct App(Movable):
         if len(self.lens_layers) > 0:
             if self.ui.button(5, "<", 30, 30):
                 self.step_layer(-1)
-            _ = self.ui.text(self.ui.x, 14, "layer " + String(self.L), 0, TEXT)
+            _ = self.ui.text(self.ui.x, 14, "layer " + String(self.L), 0, self.ui.theme.text)
             self.ui.x += 72
             if self.ui.button(6, ">", 30, 30):
                 self.step_layer(1)
@@ -408,13 +406,13 @@ struct App(Movable):
                 var ya = y0 + Float32(k) * 13
                 var c = ramp(self.maps[at][k] / mx) if at >= 0 and self.map_ready else rgba(28, 31, 40, 255)
                 var hc = self.ui.clickable(5000 + li * 64 + k, xa, ya, xa + cw - 1, ya + 12)
-                self.ui.rect(xa, ya, xa + cw - 1, ya + 12, 2, HOVER if hc[0] and at >= 0 else c)
+                self.ui.rect(xa, ya, xa + cw - 1, ya + 12, 2, self.ui.theme.hover if hc[0] and at >= 0 else c)
                 if hc[1] and at >= 0:
                     self.open_bucket(li, k)
             if li % 4 == 0:
-                _ = self.ui.text(x0 + Float32(li) * cw, y0 + Float32(BUCKETS) * 13 + 4, String(li), 0, MUTED)
+                _ = self.ui.text(x0 + Float32(li) * cw, y0 + Float32(BUCKETS) * 13 + 4, String(li), 0, self.ui.theme.muted)
         if not self.map_ready:
-            _ = self.ui.text(40, 70, "press map again after a lens exists (layers with a lens are coloured)", 0, MUTED)
+            _ = self.ui.text(40, 70, "press map again after a lens exists (layers with a lens are coloured)", 0, self.ui.theme.muted)
 
     def open_bucket(mut self, li: Int, k: Int):
         try:
@@ -440,8 +438,8 @@ struct App(Movable):
             if self.ui.table_row(2100 + j % 64, j):
                 self.select(n)
             self.ui.table_cell(j, 0, "N" + String(n))
-            self.ui.table_cell(j, 1, fmt(Float64(self.zmax[n])), GREEN)
-            self.ui.table_cell(j, 2, self.row_text(n), MUTED)
+            self.ui.table_cell(j, 1, fmt(Float64(self.zmax[n])), self.ui.theme.good)
+            self.ui.table_cell(j, 2, self.row_text(n), self.ui.theme.muted)
         self.ui.table_end()
         self.ui.panel(716, 60, FW - 16, 690, "find")
         _ = self.ui.field(10, self.query, 24)
@@ -456,7 +454,7 @@ struct App(Movable):
         if self.ui.button(13, "by rank", 100):
             self.pending = "rank"
             self.status = "ranking..."
-        _ = self.ui.text(732, self.ui.y + 8, String(len(self.order)) + " neurons, scroll the table", 0, MUTED)
+        _ = self.ui.text(732, self.ui.y + 8, String(len(self.order)) + " neurons, scroll the table", 0, self.ui.theme.muted)
 
     def lens_lines(mut self, key: String, x: Float32, y: Float32, c: UInt32):
         var yy = y
@@ -474,8 +472,8 @@ struct App(Movable):
             var L2 = c.get("layer").int()
             var n2 = c.get("neuron").int()
             var hc = self.ui.clickable(id0 + i, x, yy, x + 170, yy + 22)
-            self.ui.rect(x, yy, x + 170, yy + 22, 5, HOVER if hc[0] else SURFACE)
-            _ = self.ui.text(x + 6, yy + 3, "L" + String(L2) + " N" + String(n2) + " " + c.text("role") + " " + fmt(c.get("cos").num()), 0, TEXT)
+            self.ui.rect(x, yy, x + 170, yy + 22, 5, self.ui.theme.hover if hc[0] else self.ui.theme.surface)
+            _ = self.ui.text(x + 6, yy + 3, "L" + String(L2) + " N" + String(n2) + " " + c.text("role") + " " + fmt(c.get("cos").num()), 0, self.ui.theme.text)
             if hc[1]:
                 var has = False
                 for l in self.lens_layers:
@@ -500,15 +498,15 @@ struct App(Movable):
             if self.ui.button(40, "R lens" if self.show_r else "logit lens", 120, 26):
                 self.show_r = not self.show_r
         if self.dos.has("lens"):
-            _ = self.ui.text(28, 98, "promotes", 0, GREEN)
-            self.lens_lines("top", 28, 120, TEXT)
-            _ = self.ui.text(180, 98, "suppresses", 0, RED)
-            self.lens_lines("bottom", 180, 120, TEXT)
+            _ = self.ui.text(28, 98, "promotes", 0, self.ui.theme.good)
+            self.lens_lines("top", 28, 120, self.ui.theme.text)
+            _ = self.ui.text(180, 98, "suppresses", 0, self.ui.theme.bad)
+            self.lens_lines("bottom", 180, 120, self.ui.theme.text)
         self.ui.panel(342, 60, 680, 330, "connections (weight cosine)")
         if self.dos.has("connections"):
-            _ = self.ui.text(354, 96, "upstream", 0, MUTED)
+            _ = self.ui.text(354, 96, "upstream", 0, self.ui.theme.muted)
             self.conn_rows("up", 354, 118, 3000)
-            _ = self.ui.text(520, 96, "downstream", 0, MUTED)
+            _ = self.ui.text(520, 96, "downstream", 0, self.ui.theme.muted)
             self.conn_rows("down", 520, 118, 3100)
         self.ui.panel(696, 60, FW - 16, 330, "fires on your text (CPU forward)")
         _ = self.ui.field(20, self.text, 90)
@@ -532,13 +530,13 @@ struct App(Movable):
                     yy += 40
                 var v = acts[i].num()
                 self.ui.rect(xx, yy, xx + w, yy + 24, 5, rgba(40 + Int(180 * max(v, 0) / mx), 46, 70 + Int(150 * max(-v, 0) / mx), 255))
-                _ = self.ui.text(xx + 5, yy + 4, s, 0, TEXT)
-                _ = self.ui.text(xx, yy + 26, fmt(v, 1), 0, MUTED)
+                _ = self.ui.text(xx + 5, yy + 4, s, 0, self.ui.theme.text)
+                _ = self.ui.text(xx, yy + 26, fmt(v, 1), 0, self.ui.theme.muted)
                 xx += w + 4
             self.ui.x = 712
             self.ui.y = yy + 48
             if 330 - self.ui.y > 70:
-                self.ui.plot([Float32(a.num()) for a in acts], -Float32(mx), Float32(mx), 520, 330 - self.ui.y - 8, ACCENT)
+                self.ui.plot([Float32(a.num()) for a in acts], -Float32(mx), Float32(mx), 520, 330 - self.ui.y - 8, self.ui.theme.accent)
         self.ui.panel(16, 342, 330, 690, "recipe (steer: engine lane)")
         self.ui.x = 32
         if self.ui.button(30, "+1.0", 70):
@@ -549,8 +547,8 @@ struct App(Movable):
             self.pending = "recipe"
         if self.ui.button(33, "clear", 70):
             self.recipe = String()
-        _ = self.ui.text(32, 392, clip(self.recipe, 40), 0, TEXT)
-        _ = self.ui.text(32, 412, clip(String(self.recipe[byte=min(40, self.recipe.byte_length()) :]), 40), 0, TEXT)
+        _ = self.ui.text(32, 392, clip(self.recipe, 40), 0, self.ui.theme.text)
+        _ = self.ui.text(32, 412, clip(String(self.recipe[byte=min(40, self.recipe.byte_length()) :]), 40), 0, self.ui.theme.text)
         self.ui.x = 32
         self.ui.y = 450
         if self.ui.button(34, "brain note", 130):
@@ -603,7 +601,7 @@ struct App(Movable):
             pos = self.live.text("pos")
         self.chat_sig = "neg:" + String(asc(neg).byte_length()) + ",base:" + String(asc(base).byte_length()) + ",pos:" + String(asc(pos).byte_length())
         if prompt.byte_length() > 0:
-            _ = self.ui.text(354, 668, clip("prompt: " + asc(prompt), 120), 0, MUTED)
+            _ = self.ui.text(354, 668, clip("prompt: " + asc(prompt), 120), 0, self.ui.theme.muted)
         self.ui.x = 354
         self.ui.y = 376
         _ = self.ui.field(40, self.chat_prompt, 70)
@@ -613,15 +611,15 @@ struct App(Movable):
             self.status = "running the engine sweep on the GPU..."
         var cx = Float32(354)
         for col in range(3):
-            self.ui.rect(cx, 476, cx + 290, 662, 8, SURFACE)
-            _ = self.ui.text(cx + 8, 482, ["- dose", "no steering", "+ dose"][col], 0, ACCENT)
+            self.ui.rect(cx, 476, cx + 290, 662, 8, self.ui.theme.surface)
+            _ = self.ui.text(cx + 8, 482, ["- dose", "no steering", "+ dose"][col], 0, self.ui.theme.accent)
             var t = [neg, base, pos][col]
             if t.byte_length() > 0:
-                self.wrap(t, cx + 8, 506, 40, 8, TEXT)
+                self.wrap(t, cx + 8, 506, 40, 8, self.ui.theme.text)
             cx += 300
         if not self.dos.has("steer"):
-            _ = self.ui.text(362, 520, "No sweep rows for this neuron: press generate (needs live.json,", 0, MUTED)
-            _ = self.ui.text(362, 540, "see docs/app.md) or run the engine's sweep into the store.", 0, MUTED)
+            _ = self.ui.text(362, 520, "No sweep rows for this neuron: press generate (needs live.json,", 0, self.ui.theme.muted)
+            _ = self.ui.text(362, 540, "see docs/app.md) or run the engine's sweep into the store.", 0, self.ui.theme.muted)
 
     def dial_recipe(self) -> String:
         var r = String()
@@ -663,11 +661,11 @@ struct App(Movable):
         var drop = -1
         for i in range(len(self.dk)):
             var ya = Float32(104 + i * 46)
-            _ = self.ui.text(32, ya + 4, "L" + String(self.dial[2 * i]) + " N" + String(self.dial[2 * i + 1]), 0, TEXT)
+            _ = self.ui.text(32, ya + 4, "L" + String(self.dial[2 * i]) + " N" + String(self.dial[2 * i + 1]), 0, self.ui.theme.text)
             self.ui.x = 130
             self.ui.y = ya
             self.dk[i] = self.ui.slider(6000 + i, self.dk[i], -1.0, 1.0, 360)
-            _ = self.ui.text(510, ya + 4, ("+" if self.dk[i] >= 0 else "") + fmt(Float64(self.dk[i])), 0, TEXT)
+            _ = self.ui.text(510, ya + 4, ("+" if self.dk[i] >= 0 else "") + fmt(Float64(self.dk[i])), 0, self.ui.theme.text)
             self.ui.x = 600
             self.ui.y = ya - 3
             if self.ui.button(6100 + i, "x", 40, 30):
@@ -682,12 +680,12 @@ struct App(Movable):
         var rows = ["promotes", "suppresses"]
         for c in range(2):
             var x = Float32(732 + c * 270)
-            _ = self.ui.text(x, 100, rows[c], 0, GREEN if c == 0 else RED)
+            _ = self.ui.text(x, 100, rows[c], 0, self.ui.theme.good if c == 0 else self.ui.theme.bad)
             var y = Float32(124)
             for tok in self.dial_ranked(c == 0):
-                _ = self.ui.text(x, y, tok + "  " + fmt(self.dscore.get(tok, 0.0) * (1.0 if c == 0 else 1.0)), 0, TEXT)
+                _ = self.ui.text(x, y, tok + "  " + fmt(self.dscore.get(tok, 0.0) * (1.0 if c == 0 else 1.0)), 0, self.ui.theme.text)
                 y += 21
-        _ = self.ui.text(732, 330, clip("recipe " + self.dial_recipe(), 60), 0, MUTED)
+        _ = self.ui.text(732, 330, clip("recipe " + self.dial_recipe(), 60), 0, self.ui.theme.muted)
         self.ui.x = 732
         self.ui.y = 360
         if self.ui.button(6200, "export cvec", 150) and len(self.dk) > 0:
@@ -765,12 +763,12 @@ struct App(Movable):
             var k = t - first
             var x0 = Float32(28 + (k % SCAN_COLS) * 60)
             var y0 = Float32(100 + (k // SCAN_COLS) * 134)
-            _ = self.ui.text(x0, y0, self.word(self.sc[0].ids[t]), 0, TEXT)
+            _ = self.ui.text(x0, y0, self.word(self.sc[0].ids[t]), 0, self.ui.theme.text)
             for j in range(TOP):
                 var v = self.sc[0].val[t * TOP + j] / mx
                 var ya = y0 + 22 + Float32(j * 17)
                 var hc = self.ui.clickable(8100 + k * TOP + j, x0, ya, x0 + 54, ya + 15)
-                self.ui.rect(x0, ya, x0 + 54, ya + 15, 3, HOVER if hc[0] else rgba(40 + Int(200 * max(v, 0)), 40, 40 + Int(200 * max(-v, 0)), 255))
+                self.ui.rect(x0, ya, x0 + 54, ya + 15, 3, self.ui.theme.hover if hc[0] else rgba(40 + Int(200 * max(v, 0)), 40, 40 + Int(200 * max(-v, 0)), 255))
                 if hc[1]:
                     self.sc_ch = Int(self.sc[0].top[t * TOP + j])
                     try:
@@ -784,8 +782,8 @@ struct App(Movable):
                 m = max(m, abs(v))
             self.ui.x = 32
             self.ui.y = 560
-            self.ui.plot(self.sc_ser, -m, m, 760, 170, ACCENT)
-            _ = self.ui.text(830, 560, "strongest tokens", 0, MUTED)
+            self.ui.plot(self.sc_ser, -m, m, 760, 170, self.ui.theme.accent)
+            _ = self.ui.text(830, 560, "strongest tokens", 0, self.ui.theme.muted)
             var used = List[Bool](length=len(self.sc_ser), fill=False)
             for r in range(min(6, len(self.sc_ser))):
                 var bt = -1
@@ -793,7 +791,7 @@ struct App(Movable):
                     if not used[t] and (bt < 0 or abs(self.sc_ser[t]) > abs(self.sc_ser[bt])):
                         bt = t
                 used[bt] = True
-                _ = self.ui.text(830, 584 + Float32(r * 22), "#" + String(bt) + " " + self.word(self.sc[0].ids[bt]) + "  " + fmt(Float64(self.sc_ser[bt])), 0, TEXT)
+                _ = self.ui.text(830, 584 + Float32(r * 22), "#" + String(bt) + " " + self.word(self.sc[0].ids[bt]) + "  " + fmt(Float64(self.sc_ser[bt])), 0, self.ui.theme.text)
 
     def frame_once(mut self) raises:
         var inp = self.win.poll()
@@ -812,7 +810,7 @@ struct App(Movable):
         else:
             self.draw_neuron()
         self.header()
-        _ = self.ui.text(16, FH - 24, clip(self.status, 150), 0, MUTED if self.status.find("FAIL") < 0 else RED)
+        _ = self.ui.text(16, FH - 24, clip(self.status, 150), 0, self.ui.theme.muted if "FAIL" not in self.status else self.ui.theme.bad)
         self.ui.finish()
         self.layer.render(self.ui)
         self.win.present(Int(self.frame.unsafe_ptr()), Int(self.layer.pixels.unsafe_ptr()))

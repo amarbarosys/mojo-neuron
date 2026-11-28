@@ -1,0 +1,27 @@
+xmap: validation R2 per lambda: 0.0001:0.2212315143613891 0.001:0.22167718757432242 0.01:0.224483386010368 0.1:0.22695335592653298 1.0:0.20024120341231044  -> lambda 0.1
+r2=0.23070485628269555 r2_shuffled_control=-0.004062187297072306 r2_control_map_on_real_targets=-0.016977012624785015 match_top1_real=0.1634779821733547 match_top1_control=0.1669984872378974 ratio=0.9789189403881992 skip0=True positions=101600 ha=896 hb=1536 LA=12 LB=14
+(skip0 is a post-hoc diagnostic; the prereg numbers are the run without it)
+	Command being timed: ".work/xmap $HOME/Models/qwen2.5-0.5b-instruct-import/qwen2.5-0.5b-instruct-q4_K_M.gguf $HOME/Models/vibethinker-1.5b-gguf/vibethinker-1.5b-Q4_K_M.gguf .work/b3b/corpus.txt 12 14 --out .work/b3b/qwen05-vibe15"
+	User time (seconds): 14378.26
+	System time (seconds): 104.16
+	Percent of CPU this job got: 639%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 37:42.92
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 2694748
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 24
+	Minor (reclaiming a frame) page faults: 40778609
+	Voluntary context switches: 26876
+	Involuntary context switches: 7364168
+	Swaps: 0
+	File system inputs: 1509504
+	File system outputs: 13576
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+rc=0

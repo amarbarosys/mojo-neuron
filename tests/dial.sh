@@ -4,9 +4,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."; mkdir -p .work/shots .work/dial
 HOMEP=$HOME; E=${ENGINE:-$HOME/Projects/mojo/mojo-neuron}; BARO=${BARO:-$HOME/Projects/mojo/mojo-baro}
-M=${MOJO:-$HOME/Projects/mojo/mojo-gguf/.venv/bin/mojo}; GG=${GGUF_SRC:-$HOME/Projects/mojo/mojo-gguf/src}; J=${JSON_SRC:-$HOME/Projects/mojo/mojo-json/src}; LG=${LOG_SRC:-$HOME/Projects/mojo/mojo-log/src}
-Q=${QWEN:-$HOME/Models/qwen2.5-0.5b-instruct-import/qwen2.5-0.5b-instruct-q4_K_M.gguf}; MOD=qwen2.5-0.5b-instruct-q4_k_m
-GGBF=${GGUF:-$HOME/Models/qwen2.5-0.5b-instruct-import/qwen2.5-0.5b-instruct-bf16.gguf}
+M=${MOJO:-$HOME/Projects/mojo/mojo-libs/libs/gguf/.venv/bin/mojo}; GG=${GGUF_SRC:-$HOME/Projects/mojo/mojo-libs/libs/gguf/src}; J=${JSON_SRC:-$HOME/Projects/mojo/mojo-libs/libs/json/src}; LG=${LOG_SRC:-$HOME/Projects/mojo/mojo-libs/libs/log/src}
+Q=${QWEN:-$HOME/Models/llama-3.2-1b-instruct-q4_K_M/Llama-3.2-1B-Instruct-Q4_K_M.gguf}; MOD=llama-3.2-1b-instruct-q4_k_m
+GGBF=${GGUF:-$HOME/Models/llama-3.2-1b-instruct-q4_K_M/Llama-3.2-1B-Instruct-Q4_K_M.gguf}
 SPARK=$BARO/.work/steer/spark-q05; PACK=$BARO/.work/abl/q/pack; PROF=$BARO/.work/abl/q/prof; PY=${PY:-$E/.work/venv-gne/bin/python}; RHO=$E/.work/steer/q05/rho.f32
 D=$PWD/.work/dial; fail() { echo "FAIL dial: $1"; exit 1; }
 for f in "$SPARK" "$PY" "$RHO" "$Q" "$GGBF"; do [ -e "$f" ] || fail "$f missing"; done

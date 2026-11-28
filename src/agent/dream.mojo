@@ -12,6 +12,7 @@ from ggufx.model import Gguf, Out
 from tokenizer import Tokenizer
 from mneuron.ggio import tensor, load_rows
 from mneuron.store import Lens
+from mneuron.pos import pos_of
 from mneuron.rlog import Rlog
 
 comptime MUT = get_defined_int["DREAM_MUT", 0]()
@@ -44,7 +45,7 @@ def send(line: String):
 
 
 def num_after(l: String, key: String) -> Int:
-    var i = l.find(key)
+    var i = pos_of(l.find(key))
     if i < 0:
         return -1
     var v = 0
@@ -80,9 +81,9 @@ def generate(ids: List[Int], n: Int, layer: Int, row: Int, scale: Float64, bank:
         if eof:
             raise Error("engine closed its output during request " + String(rid))
         if l.startswith('{"id":' + String(rid) + ","):
-            if l.find('"error"') >= 0:
+            if '"error"' in l:
                 raise Error("engine: " + l)
-            if l.find('"done"') >= 0:
+            if '"done"' in l:
                 break
             out.append(num_after(l, '"tok":'))
     if len(out) != n:
@@ -209,8 +210,8 @@ def run(a: List[String]) raises:
 
 
 def parse_toks(l: String) raises -> List[Int]:
-    var i = l.find('"toks":"') + 8
-    var j = l.find('","text"')
+    var i = pos_of(l.find('"toks":"')) + 8
+    var j = pos_of(l.find('","text"'))
     var out = List[Int]()
     for w in l[byte = i : j].split(" "):
         out.append(Int(w))

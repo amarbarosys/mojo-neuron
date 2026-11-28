@@ -89,11 +89,11 @@ def main() raises:
         var i = 0
         _ = at(l, "\"id\":", i)
         var id = Int(num(l.as_bytes(), i)) - 1
-        if l.find("\"error\"") >= 0:
+        if "\"error\"" in l:
             raise Error("engine request " + String(id + 1) + ": " + String(l))
-        if l.find("\"done\"") >= 0:
+        if "\"done\"" in l:
             ndone += 1
-        if l.find("\"slens\"") >= 0:
+        if "\"slens\"" in l:
             var u = (id - np) // np
             var is_ctl = ctl != "" and u >= len(neurons)
             if is_ctl:

@@ -38,7 +38,7 @@ It is not a training framework and not a chat server; the chat and server parts 
 | need | detail |
 |---|---|
 | Mojo toolchain | Builds use `mojo build`. The gates were run with the Mojo that the `mojo-gguf` checkout pins (Mojo 1.2.0 when this file was written). Other versions: UNVERIFIED. Use `def` and `comptime` syntax; `fn`/`alias` are gone in 1.x. |
-| source dependencies, by local path | `mojo-gguf` main (import name `ggufx`; needs commit `f5da9cf` or later, see trap 1), `mojo-json`, `mojo-log` (research log), `mojo-imkit` source equal to tag `v0.8.0` (app only), `mojo-subprocess` (engine tools). Pass each as `-I <checkout>/src`. |
+| source dependencies, by local path | `mojo-gguf` main (import name `ggufx`; needs commit `f5da9cf` or later, see trap 1), `mojo-json`, `mojo-log` (research log), `mojo-imkit` source equal to commit `c838b36` (app only), `mojo-subprocess` (engine tools). Pass each as `-I <checkout>/src`. |
 | engine | The `mojo-baro` engine (github.com/amarbarosys/mojo-baro), built and baked separately. Needed for steering at the GPU, `sweep`, `reverse`, ablation scan, capture, implants, live chat. Not needed for `lens`, `fires`, `rank`, `rlens`, `cvec`, `connections`, `recipe`, tuned lens fit, probes on existing captures. |
 | model | a GGUF file. For the engine, a pack baked from it (`engine-pack.py` in mojo-baro). The Qwythos-class hybrid (`qwen35`) engine reads a pack baked from a **Q4_0-pure** GGUF, not `Q4_K_M`. |
 | GPU | Everything GPU-side was tested on one AMD Radeon RX 7900 XTX (gfx1100, ROCm), 24 GB. Other GPUs: UNVERIFIED. The CPU tools need no GPU, but see trap 14: every `mojo build` may open the GPU device. |
@@ -64,7 +64,7 @@ $M build src/mcp.mojo  -I src -I $GG -I $J -I $LG     -o .work/mcp
 $M build src/rank.mojo -I src -I $J                   -o .work/rank
 $M build src/rlens.mojo -I src -I $GG -I $J -I $LG    -o .work/rlens
 scripts/build-sweep.sh      # sweep, reverse: needs the engine checkout via BARO=... and mojo-subprocess
-scripts/build-app.sh        # the window app, needs mojo-imkit v0.8.0 and a display
+scripts/build-app.sh        # the window app, needs mojo-imkit c838b36 and a display
 ```
 
 Every script reads its paths from environment variables with defaults for the authors' machine; override them:

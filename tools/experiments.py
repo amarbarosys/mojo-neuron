@@ -3,7 +3,7 @@ import sys, json, math, struct
 import numpy as np
 from gguf import GGUFReader
 
-GG = "$HOME/Models/qwen2.5-0.5b-instruct-import/qwen2.5-0.5b-instruct-bf16.gguf"
+GG = "$HOME/Models/llama-3.2-1b-instruct-q4_K_M/Llama-3.2-1B-Instruct-Q4_K_M.gguf"
 B2, RV = ".work/bench2", ".work/rv1"
 L, K = 12, 12
 

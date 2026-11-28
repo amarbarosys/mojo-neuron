@@ -3,7 +3,7 @@
 # (read README.md, name its first heading) through qwen-code, omp and hermes. Every agent runs even if one fails; the server is taken down at the end.
 set -uo pipefail
 cd "$(dirname "$0")/.."; mkdir -p .work/agentsgate
-M=${MOJO:-$HOME/Projects/mojo/mojo-gguf/.venv/bin/mojo}; GG=${GGUF_SRC:-$HOME/Projects/mojo/mojo-gguf/src}; J=${JSON_SRC:-$HOME/Projects/mojo/mojo-json/src}; LG=${LOG_SRC:-$HOME/Projects/mojo/mojo-log/src}
+M=${MOJO:-$HOME/Projects/mojo/mojo-libs/libs/gguf/.venv/bin/mojo}; GG=${GGUF_SRC:-$HOME/Projects/mojo/mojo-libs/libs/gguf/src}; J=${JSON_SRC:-$HOME/Projects/mojo/mojo-libs/libs/json/src}; LG=${LOG_SRC:-$HOME/Projects/mojo/mojo-libs/libs/log/src}
 D=$PWD/.work/agentsgate; bad=0; fail() { echo "FAIL agents-live: $1"; bad=1; }
 rm -f .work/nx_live; timeout 400 "$M" build src/nx.mojo -I src -I "$GG" -I "$J" -I "$LG" -o .work/nx_live 2>&1 | grep -E "error" -A4 && { echo "FAIL agents-live: build nx"; exit 1; }
 [ -x .work/nx_live ] || { echo "FAIL agents-live: no .work/nx_live"; exit 1; }
